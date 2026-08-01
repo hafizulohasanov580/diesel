@@ -9,18 +9,19 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
 
     <style>
-        :root { --p: #f97316; --bg: #0f172a; --card: #1e293b; --txt: #f8fafc; --brd: #475569; --s: #22c55e; --sun: #ff0000; }
-        body.light { --bg: #f8fafc; --card: #ffffff; --txt: #0f172a; --brd: #cbd5e1; --sun: #ff0000; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: 0.2s; }
+        :root { --p: #f97316; --bg: #0f172a; --card: #1e293b; --txt: #f8fafc; --brd: #475569; --s: #22c55e; --sun: #ef4444; --pay: #3b82f6; }
+        body.light { --bg: #f8fafc; --card: #ffffff; --txt: #0f172a; --brd: #cbd5e1; --sun: #ef4444; }
+        
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: background 0.1s; touch-action: manipulation; }
         
         body { margin: 0; background: var(--bg); color: var(--txt); font-size: 12px; height: 100vh; display: flex; flex-direction: column; }
         
         input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; border:none; border-bottom: 1px solid var(--brd); background: transparent; color: var(--p); font-weight: bold; width: 50px; text-align: center; outline: none; }
         
-        .screen { position: fixed; inset: 0; background: #000; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; }
+        .screen { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; }
         .hidden { display: none !important; }
-        .box { background: var(--card); padding: 30px; border-radius: 16px; border: 1px solid var(--p); text-align: center; width: 340px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+        .box { background: var(--card); padding: 25px; border-radius: 16px; border: 1px solid var(--p); text-align: center; width: 320px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
         .logo { font-size: 26px; font-weight: 900; color: var(--txt); margin-bottom: 25px; }
         .logo span { color: var(--p); }
         .btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; margin-top: 12px; font-size: 14px; }
@@ -38,7 +39,11 @@
         select { flex: 1; background: var(--bg); color: var(--txt); border: 1px solid var(--brd); padding: 6px; border-radius: 6px; outline: none; font-size: 12px; }
 
         .view { flex: 1; overflow: auto; width: 100%; position: relative; }
-        .total-footer { background: var(--p); color: white; padding: 15px; font-weight: bold; text-align: center; border-top: 2px solid var(--brd); font-size: 16px; flex-shrink: 0; z-index: 110; }
+        
+        .total-footer { background: var(--p); color: white; padding: 8px 10px; font-weight: bold; border-top: 2px solid var(--brd); font-size: 12px; flex-shrink: 0; z-index: 110; display: flex; justify-content: space-between; align-items: center; text-align: center; }
+        .tf-item { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+        .tf-title { font-size: 9px; opacity: 0.95; text-transform: uppercase; letter-spacing: 0.3px; }
+        .tf-val { font-size: 13px; font-weight: 900; }
         
         table { border-collapse: separate; border-spacing: 0; width: 100%; }
         thead th { position: sticky; top: 0; background: var(--card); z-index: 50; padding: 10px; border-bottom: 1px solid var(--p); color: var(--txt); font-size: 11px; }
@@ -51,14 +56,20 @@
 
         .ct { width: 80px; position: sticky; right: 0; background: var(--card); z-index: 40; border-left: 2px solid var(--p); text-align: center; color: var(--s); font-weight: 900; font-size: 13px; }
         
-        .sq-h { width: 24px; height: 24px; border: 1px solid var(--brd); border-radius: 5px; margin: 3px auto; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--bg); font-size: 12px; color: var(--p); font-weight: bold; }
+        .sq-h { width: 24px; height: 24px; border: 1px solid var(--brd); border-radius: 5px; margin: 3px auto; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--bg); font-size: 12px; color: var(--p); font-weight: bold; user-select: none; }
         .sq-h.on { background: var(--s); color: #000; border: none; }
         .sq-h.on::after { content: '✓'; }
         .sq-h.off { background: var(--sun); color: #fff; border: none; }
         .sq-h.off::after { content: '✕'; font-weight: 900; font-size: 14px; }
 
-        .sq-a { width: 22px; height: 16px; border: 1px dashed var(--p); border-radius: 10px; margin: 3px auto; cursor: pointer; font-size: 9px; color: var(--p); display: flex; align-items: center; justify-content: center; }
-        .sq-a.on { background: var(--p); color: #fff; border-style: solid; }
+        .sq-a { width: 22px; height: 16px; border: 1px dashed var(--p); border-radius: 10px; margin: 3px auto; cursor: pointer; font-size: 9px; color: var(--p); display: flex; align-items: center; justify-content: center; user-select: none; }
+        .sq-a.on-adv { background: var(--p); color: #fff; border-style: solid; }
+        .sq-a.on-pay { background: var(--pay); color: #fff; border-style: solid; }
+
+        /* Стиль для всплывающего окна выплаты */
+        .modal-btn-group { display: flex; gap: 12px; margin-top: 20px; }
+        .btn-yes { background: var(--s); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; flex: 1; cursor: pointer; font-size: 15px; }
+        .btn-no { background: var(--sun); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; flex: 1; cursor: pointer; font-size: 15px; }
     </style>
 </head>
 <body id="mainBody">
@@ -76,6 +87,17 @@
         <h3 id="pin-title">Введите PIN</h3>
         <input type="tel" id="pin-input" style="width:100%; font-size:28px; text-align:center; padding:10px; border-radius:8px; border:1px solid var(--brd); background:var(--bg); color:var(--txt);" maxlength="4">
         <button class="btn btn-orange" onclick="checkPin()" id="btn-login-text">ВХОД</button>
+    </div>
+</div>
+
+<!-- Модальное окно выплаты ЗП -->
+<div id="modal-pay" class="screen hidden">
+    <div class="box">
+        <h3 id="pay-msg" style="font-size:16px; margin:0; line-height:1.4;">Выплатить остаток?</h3>
+        <div class="modal-btn-group">
+            <button class="btn-yes" id="pay-btn-yes">ДА</button>
+            <button class="btn-no" onclick="closePayModal()">НЕТ</button>
+        </div>
     </div>
 </div>
 
@@ -107,7 +129,7 @@
         </table>
     </div>
     
-    <div class="total-footer" id="totalFooter">0 TJS</div>
+    <div class="total-footer" id="totalFooter"></div>
 </div>
 
 <script type="module">
@@ -122,11 +144,12 @@
     const provider = new GoogleAuthProvider();
 
     let mode = 'local', userUid = 'local_user', pinCode = null, workers = [], curL = 'ru';
+    let activePayTarget = null;
 
     const dict = {
-        ru: { m: "МАСТЕР", t: "ИТОГО", h: "Ч", d: "Д", r: "Ст", ph: "Имя мастера", exit: "ВЫХОД", pinT: "Введите PIN", pinN: "Новый PIN", enter: "ВХОД", adv: "Аванс:", qh: "Часы:", mo: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"], total: "ОБЩЕЕ НАЧИСЛЕНИЕ:" },
-        tj: { m: "УСТО", t: "ҶАЪМ", h: "С", d: "Р", r: "Н", ph: "Номи усто", exit: "ХУРУҶ", pinT: "Рамз", pinN: "Рамзи нав", enter: "ВОРУД", adv: "Аванс:", qh: "Соат:", mo: ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"], total: "НАЧИСЛЕНИЯИ ҶАЪМӢ:" },
-        en: { m: "MASTER", t: "TOTAL", h: "H", d: "D", r: "R", ph: "Name", exit: "EXIT", pinT: "PIN", pinN: "New PIN", enter: "LOGIN", adv: "Adv:", qh: "Hours:", mo: ["January","February","March","April","May","June","July","August","September","October","November","December"], total: "TOTAL ACCRUED:" }
+        ru: { m: "МАСТЕР", t: "ИТОГО", h: "Ч", d: "Д", r: "Ст", ph: "Имя мастера", exit: "ВЫХОД", pinT: "Введите PIN", pinN: "Новый PIN", enter: "ВХОД", adv: "Сумма аванса:", qh: "Часы:", mo: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"], total: "ФОНД ЗП:", totAdv: "АВАНСЫ:", totPaid: "ВЫПЛАЧЕНО:", totBal: "ОСТАТОК:" },
+        tj: { m: "УСТО", t: "ҶАЪМ", h: "С", d: "Р", r: "Н", ph: "Номи усто", exit: "ХУРУҶ", pinT: "Рамз", pinN: "Рамзи нав", enter: "ВОРУД", adv: "Маблағи аванс:", qh: "Соат:", mo: ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"], total: "ФОНДИ ИШХАҚҚИ:", totAdv: "АВАНСҲО:", totPaid: "ДОДА ШУД:", totBal: "БОҚИМОНДА:" },
+        en: { m: "MASTER", t: "TOTAL", h: "H", d: "D", r: "R", ph: "Name", exit: "EXIT", pinT: "PIN", pinN: "New PIN", enter: "LOGIN", adv: "Advance amount:", qh: "Hours:", mo: ["January","February","March","April","May","June","July","August","September","October","November","December"], total: "PAYROLL FUND:", totAdv: "ADVANCES:", totPaid: "PAID OUT:", totBal: "REMAINING:" }
     };
 
     window.toggleTheme = () => document.getElementById('mainBody').classList.toggle('light');
@@ -193,47 +216,139 @@
         
         const tb = document.getElementById('tBody'); tb.innerHTML = '';
         let grandAccrued = 0;
+        let grandAdvance = 0;
+        let grandPaid = 0;
+        let grandBalance = 0;
         
         workers.forEach((w, idx) => {
-            let total = 0, hours = 0;
-            // Сначала считаем общие часы для этого мастера
+            let total = 0, hours = 0, advanceSum = 0, paidSum = 0;
             for(let d=1; d<=days; d++) {
-                let k=`${y}_${m}_${d}`, h=w.d[k]?.h||0, a=w.d[k]?.a||0;
+                let k=`${y}_${m}_${d}`, h=w.d[k]?.h||0, a=w.d[k]?.a||0, p=w.d[k]?.p||0;
                 let calcH = (h > 0) ? h : 0; hours += calcH; 
                 let accrued = calcH * (w.r/8);
                 grandAccrued += accrued;
-                total += accrued - a;
+                advanceSum += a;
+                paidSum += p;
+                total += accrued - a - p;
             }
+
+            grandAdvance += advanceSum;
+            grandPaid += paidSum;
+            grandBalance += total;
 
             let daysVal = (hours / 8).toFixed(1).replace('.0', '');
             let html = `<td class="cw">${w.n}<br><small>${dict[curL].h}: ${hours} | ${dict[curL].d}: ${daysVal}</small><br><input type="number" value="${w.r}" onchange="updR(${idx},this.value)"><br><span onclick="delW(${idx})" style="color:var(--sun);cursor:pointer;font-size:9px">УДАЛИТЬ</span></td>`;
             
             for(let d=1; d<=days; d++) {
-                let k=`${y}_${m}_${d}`, h=w.d[k]?.h||0, a=w.d[k]?.a||0;
+                let k=`${y}_${m}_${d}`, h=w.d[k]?.h||0, a=w.d[k]?.a||0, p=w.d[k]?.p||0;
                 let cellClass = h === 8 ? 'on' : (h === -1 ? 'off' : '');
                 let cellText = (h > 0 && h !== 8) ? h : '';
+                
+                let sqClass = 'sq-a';
+                let sqVal = '$';
+                if(p > 0) {
+                    sqClass += ' on-pay';
+                    sqVal = p;
+                } else if(a > 0) {
+                    sqClass += ' on-adv';
+                    sqVal = a;
+                }
+
+                /* Левый клик по $ = аванс, Правый клик = выплата ЗП */
                 html += `<td class="cd ${new Date(y, parseInt(m), d).getDay()===0?'sunday':''}">
-                    <div class="sq-h ${cellClass}" onclick="setH(${idx},'${k}')" oncontextmenu="setCus(event,${idx},'${k}')">${cellText}</div>
-                    <div class="sq-a ${a>0?'on':''}" onclick="setA(${idx},'${k}')">${a>0?a:'$'}</div>
+                    <div class="sq-h ${cellClass}" onpointerdown="fastH(event, ${idx},'${k}')" oncontextmenu="setCus(event,${idx},'${k}')">${cellText}</div>
+                    <div class="${sqClass}" onpointerdown="fastA(event, ${idx},'${k}')" oncontextmenu="openPayModal(event, ${idx},'${k}', ${total})">${sqVal}</div>
                 </td>`;
             }
             html += `<td class="ct">${fN(total)}</td>`;
             let row = document.createElement('tr'); row.innerHTML = html; tb.appendChild(row);
         });
-        document.getElementById('totalFooter').innerText = `${dict[curL].total} ${fN(grandAccrued)} TJS`;
+
+        document.getElementById('totalFooter').innerHTML = `
+            <div class="tf-item">
+                <span class="tf-title">${dict[curL].total}</span>
+                <span class="tf-val">${fN(grandAccrued)}</span>
+            </div>
+            <div class="tf-item">
+                <span class="tf-title">${dict[curL].totAdv}</span>
+                <span class="tf-val">${fN(grandAdvance)}</span>
+            </div>
+            <div class="tf-item">
+                <span class="tf-title">${dict[curL].totPaid}</span>
+                <span class="tf-val" style="color:#60a5fa">${fN(grandPaid)}</span>
+            </div>
+            <div class="tf-item">
+                <span class="tf-title">${dict[curL].totBal}</span>
+                <span class="tf-val">${fN(grandBalance)}</span>
+            </div>
+        `;
     }
 
-    window.saveData = async () => { if(mode==='local') localStorage.setItem('mp_data',JSON.stringify(workers)); else await setDoc(doc(db,"data",userUid),{w:workers}); render(); }
+    window.saveData = async () => { 
+        if(mode==='local') {
+            localStorage.setItem('mp_data',JSON.stringify(workers));
+        } else {
+            setDoc(doc(db,"data",userUid),{w:workers});
+        }
+        render(); 
+    }
+    
     window.updR = (i,v) => { workers[i].r = v; saveData(); }
     window.delW = (i) => { if(confirm('Удалить?')) { workers.splice(i,1); saveData(); } }
-    window.setH = (i,k) => { 
+
+    window.fastH = (e, i, k) => {
+        if (e.button !== 0) return;
         if(!workers[i].d[k]) workers[i].d[k]={};
         let cur = workers[i].d[k].h || 0;
         workers[i].d[k].h = (cur === 0) ? 8 : (cur === 8 ? -1 : 0);
-        saveData(); 
+        saveData();
     }
+
+    /* Обычный ввод аванса при ЛЕВОМ клике */
+    window.fastA = (e, i, k) => {
+        if (e.button !== 0) return;
+        let v = prompt(dict[curL].adv); 
+        if(v !== null) { 
+            if(!workers[i].d[k]) workers[i].d[k] = {}; 
+            let num = parseFloat(v) || 0;
+            workers[i].d[k].a = num;
+            workers[i].d[k].p = 0;
+            saveData(); 
+        }
+    }
+
+    /* Всплывающее окно при ПРАВОМ клике */
+    window.openPayModal = (e, i, k, remaining) => {
+        e.preventDefault(); // Запрещаем стандартное контекстное меню браузера
+        if(remaining <= 0 && (!workers[i].d[k] || !workers[i].d[k].p)) {
+            alert("У мастера нет остатка к выплате!");
+            return;
+        }
+        
+        let payAmount = (workers[i].d[k] && workers[i].d[k].p) ? workers[i].d[k].p : remaining;
+        activePayTarget = { i, k, amount: payAmount };
+
+        document.getElementById('pay-msg').innerText = `Выплатить остаток ${fN(payAmount)} TJS мастеру ${workers[i].n}?`;
+        document.getElementById('modal-pay').classList.remove('hidden');
+    }
+
+    window.closePayModal = () => {
+        document.getElementById('modal-pay').classList.add('hidden');
+        activePayTarget = null;
+    }
+
+    document.getElementById('pay-btn-yes').onclick = () => {
+        if(activePayTarget) {
+            const { i, k, amount } = activePayTarget;
+            if(!workers[i].d[k]) workers[i].d[k] = {};
+            workers[i].d[k].p = amount;
+            workers[i].d[k].a = 0; // Очищаем аванс за этот день, если заменяется выплатой
+            saveData();
+        }
+        closePayModal();
+    }
+
     window.setCus = (e,i,k) => { e.preventDefault(); let v = prompt(dict[curL].qh); if(v !== null) { if(!workers[i].d[k]) workers[i].d[k]={}; workers[i].d[k].h = parseInt(v) || 0; saveData(); } }
-    window.setA = (i,k) => { let v=prompt(dict[curL].adv); if(v!==null){ if(!workers[i].d[k])workers[i].d[k]={}; workers[i].d[k].a=parseFloat(v)||0; saveData(); } }
 
     window.genPDF = () => {
         const { jsPDF } = window.jspdf;
@@ -247,14 +362,15 @@
         
         let grandTotal = 0;
         let rows = workers.map(w => {
-            let totalSalary = 0, totalHours = 0, totalAdvance = 0; 
+            let totalSalary = 0, totalHours = 0, totalAdvance = 0, totalPaid = 0; 
             const dCount = new Date(y, parseInt(m)+1, 0).getDate();
             for(let d=1; d<=dCount; d++){
-                let k = `${y}_${m}_${d}`, h = w.d[k]?.h || 0, a = w.d[k]?.a || 0;
+                let k = `${y}_${m}_${d}`, h = w.d[k]?.h || 0, a = w.d[k]?.a || 0, p = w.d[k]?.p || 0;
                 let cH = h > 0 ? h : 0; 
                 totalHours += cH; 
                 totalAdvance += a;
-                totalSalary += (cH * (w.r/8)) - a;
+                totalPaid += p;
+                totalSalary += (cH * (w.r/8)) - a - p;
             }
             grandTotal += totalSalary;
             
@@ -266,17 +382,18 @@
                 totalHours, 
                 daysFormatted, 
                 fN(totalAdvance), 
+                fN(totalPaid),
                 fN(totalSalary) + " TJS"
             ];
         });
 
         rows.push([
-            { content: 'GRAND TOTAL:', colSpan: 5, styles: { halign: 'right', fontStyle: 'bold' } },
+            { content: 'GRAND TOTAL:', colSpan: 6, styles: { halign: 'right', fontStyle: 'bold' } },
             { content: fN(grandTotal) + " TJS", styles: { fontStyle: 'bold', fillColor: [249, 115, 22], textColor: 255 } }
         ]);
 
         docP.autoTable({ 
-            head: [['Master Name', 'Rate/Day', 'Hours', 'Days(8h)', 'Advance', 'Total To Pay']], 
+            head: [['Master Name', 'Rate/Day', 'Hours', 'Days(8h)', 'Advance', 'Paid Out', 'Remaining']], 
             body: rows, 
             startY: 25, 
             theme: 'grid', 
@@ -284,7 +401,7 @@
             styles: { fontSize: 10, halign: 'center', cellPadding: 3 },
             columnStyles: {
                 0: { halign: 'left', fontStyle: 'bold' },
-                5: { fontStyle: 'bold' }
+                6: { fontStyle: 'bold' }
             }
         });
 
