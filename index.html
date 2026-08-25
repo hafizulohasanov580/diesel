@@ -23,12 +23,35 @@
 
         * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: background 0.1s; -webkit-tap-highlight-color: transparent; }
 
-        body { margin: 0; background: var(--bg); color: var(--txt); font-size: 12px; height: 100vh; display: flex; flex-direction: column; user-select: none; }
+        @keyframes rotateGear { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        body {
+            margin: 0; color: var(--txt); font-size: 12px; height: 100vh; display: flex; flex-direction: column; user-select: none;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(249, 115, 22, 0.16), transparent 42%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14), transparent 40%),
+                radial-gradient(circle at 50% 100%, rgba(249, 115, 22, 0.08), transparent 55%),
+                repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 42px),
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 42px),
+                var(--bg);
+            background-attachment: fixed;
+        }
+
+        /* decorative watermark icons floating in the background (same style as uchet-bazy.html) */
+        .bg-icon { position: fixed; opacity: 0.05; color: var(--p); pointer-events: none; z-index: 0; }
+        .bg-icon.gear1 { top: 6%; right: 4%; width: 160px; height: 160px; animation: rotateGear 40s linear infinite; }
+        .bg-icon.gear2 { bottom: 4%; left: 3%; width: 110px; height: 110px; color: #38bdf8; animation: rotateGear 55s linear infinite reverse; }
+        .bg-icon.truck { bottom: 10%; right: 6%; width: 180px; opacity: 0.045; animation: floatY 7s ease-in-out infinite; }
+        .bg-icon.bolt { top: 14%; left: 6%; width: 70px; color: #38bdf8; opacity: 0.08; animation: floatY 5s ease-in-out infinite; }
 
         input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; border:none; border-bottom: 1px solid var(--brd); background: transparent; color: var(--p); font-weight: bold; width: 50px; text-align: center; outline: none; }
 
-        .screen { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; }
+        .screen { position: fixed; inset: 0; background: rgba(15,23,42,0.28); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; }
+        @media (prefers-reduced-motion: reduce) {
+            .bg-icon { animation: none !important; }
+        }
         .hidden { display: none !important; }
         .box { background: var(--card); padding: 25px; border-radius: 16px; border: 1px solid var(--p); text-align: center; width: 320px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
         .logo { font-size: 24px; font-weight: 900; color: var(--txt); margin-bottom: 25px; letter-spacing: 1px; }
@@ -76,6 +99,24 @@
     </style>
 </head>
 <body id="mainBody">
+<svg class="bg-icon gear1" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="26"/><circle cx="50" cy="50" r="8"/><g stroke-linecap="round">
+<line x1="50" y1="6" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="94"/>
+<line x1="6" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="94" y2="50"/>
+<line x1="18" y1="18" x2="26" y2="26"/><line x1="74" y1="74" x2="82" y2="82"/>
+<line x1="82" y1="18" x2="74" y2="26"/><line x1="26" y1="74" x2="18" y2="82"/>
+</g></svg>
+<svg class="bg-icon gear2" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="26"/><circle cx="50" cy="50" r="8"/><g stroke-linecap="round">
+<line x1="50" y1="6" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="94"/>
+<line x1="6" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="94" y2="50"/>
+<line x1="18" y1="18" x2="26" y2="26"/><line x1="74" y1="74" x2="82" y2="82"/>
+<line x1="82" y1="18" x2="74" y2="26"/><line x1="26" y1="74" x2="18" y2="82"/>
+</g></svg>
+<svg class="bg-icon truck" viewBox="0 0 200 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4" y="30" width="100" height="42"/><path d="M104 44h34l24 20v8h-58z"/>
+<circle cx="40" cy="80" r="12"/><circle cx="150" cy="80" r="12"/>
+<line x1="4" y1="20" x2="80" y2="20"/>
+</svg>
+<svg class="bg-icon bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 11-14h-7l0-6z"/></svg>
 <div id="screen-login" class="screen">
     <div class="box">
         <div class="logo">DIZEL <span>CENTRE</span></div>
