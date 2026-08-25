@@ -2,448 +2,691 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DIZEL CENTRE</title>
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Склад Мастерская - Учет и Аналитика</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        :root { --p: #f97316; --bg: #0f172a; --card: #1e293b; --txt: #f8fafc; --brd: #475569; --s: #22c55e; --sun: #ef4444; --pay: #3b82f6; }
-        body.light { --bg: #f8fafc; --card: #ffffff; --txt: #0f172a; --brd: #cbd5e1; --sun: #ef4444; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; }
+        .sidebar { min-height: 100vh; background-color: #212529; color: white; padding-top: 20px; position: fixed; width: 250px; z-index: 1000; }
+        .sidebar a { color: #adb5bd; text-decoration: none; padding: 15px 20px; display: block; cursor: pointer; border-left: 4px solid transparent; }
+        .sidebar a:hover, .sidebar a.active { background-color: #0d6efd; color: white; border-left: 4px solid #fff; }
+        .main-content { padding: 20px; margin-left: 260px; }
+        .card { border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-radius: 15px; margin-bottom: 25px; overflow: hidden; }
+        .hidden { display: none; }
+        .item-img-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 1px solid #dee2e6; }
         
-        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: background 0.1s; -webkit-tap-highlight-color: transparent; }
+        .stat-card { padding: 20px; border-radius: 12px; color: white; position: relative; overflow: hidden; }
+        .stat-card h6 { font-size: 0.9rem; opacity: 0.9; margin-bottom: 5px; }
+        .stat-card h2 { font-weight: 700; margin: 0; }
+        .bg-expense { background: linear-gradient(135deg, #ff6b6b, #ee5253); }
+        .bg-revenue { background: linear-gradient(135deg, #feca57, #ff9f43); }
+        .bg-profit { background: linear-gradient(135deg, #1dd1a1, #10ac84); }
         
-        body { margin: 0; background: var(--bg); color: var(--txt); font-size: 12px; height: 100vh; display: flex; flex-direction: column; user-select: none; }
+        .preview-img-container { width: 100%; height: 180px; border: 2px dashed #0d6efd; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #fff; margin-bottom: 10px; overflow: hidden; cursor: pointer; }
+        .preview-img-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
         
-        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type=number] { -moz-appearance: textfield; border:none; border-bottom: 1px solid var(--brd); background: transparent; color: var(--p); font-weight: bold; width: 50px; text-align: center; outline: none; }
-        
-        .screen { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; }
-        .hidden { display: none !important; }
-        .box { background: var(--card); padding: 25px; border-radius: 16px; border: 1px solid var(--p); text-align: center; width: 320px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
-        .logo { font-size: 24px; font-weight: 900; color: var(--txt); margin-bottom: 25px; letter-spacing: 1px; }
-        .logo span { color: var(--p); }
-        .btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; margin-top: 12px; font-size: 14px; }
-        .btn-white { background: #fff; color: #000; }
-        .btn-dark { background: #334155; color: #fff; border: 1px solid var(--brd); }
-        .btn-orange { background: var(--p); color: #fff; }
-        
-        .header { background: var(--card); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--p); flex-shrink: 0; gap: 8px; }
-        .lang-s { display: flex; gap: 4px; align-items: center; }
-        .l-btn { background: var(--brd); padding: 6px 8px; border-radius: 6px; border: none; color: #fff; cursor: pointer; font-size: 11px; font-weight: bold; }
-        .l-btn.active { background: var(--p) !important; color: #fff !important; }
-        .btn-act { background: #fff; color: #000; border: none; padding: 6px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 11px; }
+        #notify-box { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .my-toast { background: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); margin-bottom: 10px; border-left: 6px solid #0d6efd; animation: slide 0.3s ease-out; min-width: 280px; }
+        @keyframes slide { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
-        .date-panel { padding: 8px 12px; display: flex; gap: 8px; background: var(--card); border-bottom: 1px solid var(--brd); flex-shrink: 0; }
-        select { flex: 1; background: var(--bg); color: var(--txt); border: 1px solid var(--brd); padding: 6px; border-radius: 6px; outline: none; font-size: 12px; }
-
-        .view { flex: 1; overflow: auto; width: 100%; position: relative; -webkit-overflow-scrolling: touch; }
+        #camera-wrapper { position: relative; width: 100%; height: 180px; background: #000; display: none; border-radius: 12px; overflow: hidden; }
+        #video-feed { width: 100%; height: 100%; object-fit: cover; }
+        .cam-btns { position: absolute; bottom: 10px; width: 100%; display: flex; justify-content: center; gap: 10px; }
         
-        .total-footer { background: var(--p); color: white; padding: 8px 10px; font-weight: bold; border-top: 2px solid var(--brd); font-size: 12px; flex-shrink: 0; z-index: 110; display: flex; justify-content: space-between; align-items: center; text-align: center; }
-        .tf-item { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-        .tf-title { font-size: 9px; opacity: 0.95; text-transform: uppercase; letter-spacing: 0.3px; }
-        .tf-val { font-size: 13px; font-weight: 900; }
-        
-        table { border-collapse: separate; border-spacing: 0; width: 100%; }
-        thead th { position: sticky; top: 0; background: var(--card); z-index: 50; padding: 10px; border-bottom: 1px solid var(--p); color: var(--txt); font-size: 11px; }
-        
-        .cw { position: sticky; left: 0; z-index: 60; width: 150px; background: var(--card); padding: 10px; border-right: 2px solid var(--p); font-weight: bold; line-height: 1.2; }
-        .cd { width: 35px; text-align: center; border-right: 1px solid var(--brd); position: relative; }
-        
-        .cd.sunday { background-color: rgba(255, 0, 0, 0.35) !important; color: #ff3333 !important; font-weight: bold; }
-        thead th.cd.sunday { background-color: #ff0000 !important; color: #ffffff !important; }
-
-        .ct { width: 80px; position: sticky; right: 0; background: var(--card); z-index: 40; border-left: 2px solid var(--p); text-align: center; color: var(--s); font-weight: 900; font-size: 13px; }
-        
-        .sq-h { width: 24px; height: 24px; border: 1px solid var(--brd); border-radius: 5px; margin: 3px auto; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--bg); font-size: 12px; color: var(--p); font-weight: bold; user-select: none; }
-        .sq-h.on { background: var(--s); color: #000; border: none; }
-        .sq-h.on::after { content: '✓'; }
-        .sq-h.off { background: var(--sun); color: #fff; border: none; }
-        .sq-h.off::after { content: '✕'; font-weight: 900; font-size: 14px; }
-
-        .sq-a { width: 22px; height: 16px; border: 1px dashed var(--p); border-radius: 10px; margin: 3px auto; cursor: pointer; font-size: 9px; color: var(--p); display: flex; align-items: center; justify-content: center; user-select: none; }
-        .sq-a.on-adv { background: var(--p); color: #fff; border-style: solid; }
-        .sq-a.on-pay { background: var(--pay); color: #fff; border-style: solid; }
-
-        .modal-btn-group { display: flex; gap: 12px; margin-top: 20px; }
-        .btn-yes { background: var(--s); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; flex: 1; cursor: pointer; font-size: 15px; }
-        .btn-no { background: var(--sun); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; flex: 1; cursor: pointer; font-size: 15px; }
+        .table-row-clickable { cursor: pointer; }
+        .table-row-clickable:hover { background-color: #f1f3f5 !important; }
+        .badge-type { width: 80px; text-align: center; }
+        .filter-select { border-radius: 10px; border: 1px solid #ced4da; padding: 5px 15px; font-weight: bold; color: #495057; }
     </style>
 </head>
-<body id="mainBody">
+<body>
 
-<div id="screen-login" class="screen">
-    <div class="box">
-        <div class="logo">DIZEL <span>CENTRE</span></div>
-        <button class="btn btn-white" id="btn-google">G Google (Облако)</button>
-        <button class="btn btn-dark" onclick="authLocal()">💾 Только устройство</button>
-    </div>
+<div id="notify-box"></div>
+
+<div class="sidebar">
+    <div class="px-3 mb-4"><h3 class="fw-bold">🏠 МАСТЕР</h3><small class="text-muted">Управление складом</small></div>
+    <a id="link-add" class="active" onclick="showSection('add')">➕ Приход товара</a>
+    <a id="link-sell" onclick="showSection('sell')">💰 Продажа</a>
+    <a id="link-list" onclick="showSection('list')">📦 Весь Склад</a>
+    <a id="link-history" onclick="showSection('history')">📜 История</a>
+    <hr class="mx-3 opacity-25">
+    <a id="link-report" onclick="showSection('report')" class="text-info fw-bold">📑 ОТЧЕТ</a>
+    <a id="link-stats" onclick="showSection('stats')" class="text-warning fw-bold">📊 АНАЛИТИКА</a>
 </div>
 
-<div id="screen-pin" class="screen hidden">
-    <div class="box">
-        <h3 id="pin-title">Введите PIN</h3>
-        <input type="tel" id="pin-input" style="width:100%; font-size:28px; text-align:center; padding:10px; border-radius:8px; border:1px solid var(--brd); background:var(--bg); color:var(--txt);" maxlength="4">
-        <button class="btn btn-orange" onclick="checkPin()" id="btn-login-text">ВХОД</button>
-    </div>
-</div>
+<div class="main-content">
 
-<div id="modal-pay" class="screen hidden">
-    <div class="box">
-        <h3 id="pay-msg" style="font-size:16px; margin:0; line-height:1.4;">Выплатить остаток?</h3>
-        <div class="modal-btn-group">
-            <button class="btn-yes" id="pay-btn-yes">ДА</button>
-            <button class="btn-no" onclick="closePayModal()">НЕТ</button>
+    <!-- ПРИХОД -->
+    <div id="section-add">
+        <div class="card p-4 border-0 shadow-sm">
+            <h4 class="fw-bold mb-4 text-primary">Добавление товара</h4>
+            <form id="addForm">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase">Артикул</label>
+                                <input type="text" class="form-control form-control-lg bg-light" id="itemSku" placeholder="Напр: 1001" autofocus>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase">Наименование</label>
+                                <input type="text" class="form-control form-control-lg bg-light" id="itemName" placeholder="Название товара">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Количество</label>
+                                <input type="number" class="form-control" id="itemQty" value="1" oninput="updateAddTotal()">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-danger">Цена закупа (ед)</label>
+                                <input type="number" class="form-control" id="itemCost" oninput="updateAddTotal()">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-success">Цена продажи (ед)</label>
+                                <input type="number" class="form-control" id="itemSell">
+                            </div>
+                        </div>
+                        <div class="mt-3 text-end"><span class="text-muted">Итого закуп партии:</span> <span id="addTotalDisplay" class="h5 fw-bold text-danger">0</span> <small>с.</small></div>
+                    </div>
+                    <div class="col-md-4 border-start d-flex flex-column align-items-center justify-content-center">
+                        <div id="camera-wrapper">
+                            <video id="video-feed" autoplay playsinline></video>
+                            <div class="cam-btns">
+                                <button type="button" class="btn btn-danger btn-sm rounded-pill px-3" onclick="takeSnapshot()">📸 Снять</button>
+                                <button type="button" class="btn btn-dark btn-sm rounded-pill" onclick="stopCamera()">❌</button>
+                            </div>
+                        </div>
+                        <div id="img-preview-box" class="w-100 px-3">
+                            <div class="preview-img-container" onclick="document.getElementById('itemPhoto').click()">
+                                <img id="imagePreview" src="https://via.placeholder.com/200?text=Вставить+фото">
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="startCamera()">📷 Камера</button>
+                                <input type="file" class="hidden" id="itemPhoto" accept="image/*" onchange="previewImg('imagePreview', 'add')">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-2 mt-4">
+                    <div class="col-9"><button type="button" onclick="saveItem()" class="btn btn-primary w-100 py-3 fw-bold shadow">💾 СОХРАНИТЬ В БАЗУ</button></div>
+                    <div class="col-3"><button type="button" onclick="resetAddForm()" class="btn btn-light w-100 py-3 text-muted">Сброс</button></div>
+                </div>
+            </form>
+        </div>
+        
+        <div class="card p-3">
+            <h6 class="text-muted fw-bold mb-3 small text-uppercase">Быстрый выбор из наличия:</h6>
+            <input type="text" id="searchQuick" class="form-control mb-2" placeholder="🔍 Найти товар..." onkeyup="filterTable('searchQuick', 'tableAddBody')">
+            <div class="table-responsive" style="max-height: 250px;">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light sticky-top"><tr><th>Фото</th><th>Товар</th><th>Склад</th><th>Закуп</th><th>Прод.</th></tr></thead>
+                    <tbody id="tableAddBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
-</div>
 
-<div id="screen-app" class="hidden" style="display: flex; flex-direction: column; height: 100vh;">
-    <div class="header">
-        <div class="lang-s">
-            <button class="l-btn" id="l-ru" onclick="setLang('ru')">RU</button>
-            <button class="l-btn" id="l-tj" onclick="setLang('tj')">TJ</button>
-            <button class="l-btn" id="l-en" onclick="setLang('en')">EN</button>
-            <button class="l-btn" onclick="toggleTheme()" style="background:#475569">🌓</button>
-        </div>
-
-        <div class="lang-s">
-            <button onclick="genPDF()" class="btn-act">PDF</button>
-            <button onclick="addW()" class="btn-act" style="background:var(--p); color:#fff">+</button>
-            <button id="btn-exit" onclick="location.reload()" style="background:var(--sun); color:#fff; border:none; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:10px">EXIT</button>
-        </div>
-    </div>
-
-    <div class="date-panel">
-        <select id="mS" onchange="render()"></select>
-        <select id="yS" onchange="render()"></select>
-    </div>
-
-    <div class="view">
-        <table>
-            <thead><tr id="hRow"><th class="cw" id="th-m">МАСТЕР</th><th class="ct" id="th-t">ИТОГО</th></tr></thead>
-            <tbody id="tBody"></tbody>
-        </table>
-    </div>
-    
-    <div class="total-footer" id="totalFooter"></div>
-</div>
-
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
-    import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
-
-    const firebaseConfig = { apiKey: "AIzaSyBwc9X7c_8UHCb1KlKBLzwbBWHlf22s7a8", authDomain: "dizel-8f122.firebaseapp.com", projectId: "dizel-8f122", storageBucket: "dizel-8f122.firebasestorage.app", messagingSenderId: "648148623489", appId: "1:648148623489:web:193a3b9df407c5babfed80" };
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-
-    let mode = 'local', userUid = 'local_user', pinCode = null, workers = [], curL = 'ru';
-    let activePayTarget = null;
-
-    let touchStartX = 0, touchStartY = 0, isScrolling = false, holdTimer = null, isLongPress = false;
-
-    const dict = {
-        ru: { m: "МАСТЕР", t: "ИТОГО", h: "Ч", d: "Д", r: "Ст", ph: "Имя мастера", exit: "ВЫХОД", pinT: "Введите PIN", pinN: "Новый PIN", enter: "ВХОД", adv: "Сумма аванса:", qh: "Часы:", mo: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"], total: "ФОНД ЗП:", totAdv: "АВАНСЫ:", totPaid: "ВЫПЛАЧЕНО:", totBal: "ОСТАТОК:" },
-        tj: { m: "УСТО", t: "ҶАЪМ", h: "С", d: "Р", r: "Н", ph: "Номи усто", exit: "ХУРУҶ", pinT: "Рамз", pinN: "Рамзи нав", enter: "ВОРУД", adv: "Маблағи аванс:", qh: "Соат:", mo: ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"], total: "ФОНДИ ИШХАҚҚИ:", totAdv: "АВАНСҲО:", totPaid: "ДОДА ШУД:", totBal: "БОҚИМОНДА:" },
-        en: { m: "MASTER", t: "TOTAL", h: "H", d: "D", r: "R", ph: "Name", exit: "EXIT", pinT: "PIN", pinN: "New PIN", enter: "LOGIN", adv: "Advance amount:", qh: "Hours:", mo: ["January","February","March","April","May","June","July","August","September","October","November","December"], total: "PAYROLL FUND:", totAdv: "ADVANCES:", totPaid: "PAID OUT:", totBal: "REMAINING:" }
-    };
-
-    window.toggleTheme = () => document.getElementById('mainBody').classList.toggle('light');
-    window.fN = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    window.tr = (s) => {
-        const map = {'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'j','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ы':'y','э':'e','ю':'yu','я':'ya','ҷ':'j','қ':'q','ҳ':'h','ӯ':'u','ғ':'gh'};
-        return s.toLowerCase().split('').map(c => map[c] || c).join('').toUpperCase();
-    };
-
-    window.authLocal = () => { mode = 'local'; localStorage.setItem('user_mode', 'local'); checkPinSetup(); }
-    document.getElementById('btn-google').onclick = () => signInWithPopup(auth, provider).then(r => { mode = 'cloud'; userUid = r.user.uid; localStorage.setItem('user_mode', 'cloud'); localStorage.setItem('user_uid', r.user.uid); checkPinSetup(); });
-
-    async function checkPinSetup() {
-        if(mode === 'local') pinCode = localStorage.getItem('mp_pin');
-        else { const ds = await getDoc(doc(db, "users", userUid)); if(ds.exists()) pinCode = ds.data().pin; }
-        document.getElementById('screen-login').classList.add('hidden');
-        document.getElementById('screen-pin').classList.remove('hidden');
-        document.getElementById('pin-title').innerText = pinCode ? dict[curL].pinT : dict[curL].pinN;
-    }
-
-    window.checkPin = async function() {
-        const v = document.getElementById('pin-input').value;
-        if(!pinCode) { pinCode = v; if(mode==='local') localStorage.setItem('mp_pin',v); else await setDoc(doc(db,"users",userUid),{pin:v}); loadData(); }
-        else if(v === pinCode) loadData(); else alert("Error!");
-    }
-
-    async function loadData() {
-        document.getElementById('screen-pin').classList.add('hidden');
-        document.getElementById('screen-app').classList.remove('hidden');
-        if(mode === 'local') workers = JSON.parse(localStorage.getItem('mp_data')) || [];
-        else { const ds = await getDoc(doc(db,"data",userUid)); if(ds.exists()) workers = ds.data().w || []; }
-        render();
-    }
-
-    window.setLang = (l) => {
-        curL = l;
-        document.querySelectorAll('.l-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById('l-'+l).classList.add('active');
-        document.getElementById('th-m').innerText = dict[l].m;
-        document.getElementById('th-t').innerText = dict[l].t;
-        document.getElementById('btn-exit').innerText = dict[l].exit;
-        const mS = document.getElementById('mS');
-        const sel = mS.value;
-        mS.innerHTML = '';
-        dict[l].mo.forEach((m,i)=>mS.add(new Option(m,i,false,i===parseInt(sel||new Date().getMonth()))));
-        render();
-    }
-
-    window.addW = () => {
-        let n = prompt(dict[curL].ph);
-        if(n) { workers.push({n:n, r:170, d:{}}); saveData(); }
-    }
-
-    window.render = function() {
-        const y=yS.value, m=mS.value, days=new Date(y, parseInt(m)+1, 0).getDate();
-        const hr = document.getElementById('hRow');
-        while(hr.children.length > 2) hr.removeChild(hr.children[1]);
-        
-        for(let d=1; d<=days; d++) { 
-            let th = document.createElement('th'); th.className='cd'; th.innerText=d; 
-            if(new Date(y, parseInt(m), d).getDay() === 0) th.classList.add('sunday');
-            hr.insertBefore(th, hr.children[d]); 
-        }
-        
-        const tb = document.getElementById('tBody'); tb.innerHTML = '';
-        let grandAccrued = 0, grandAdvance = 0, grandPaid = 0, grandBalance = 0;
-        
-        workers.forEach((w, idx) => {
-            let total = 0, hours = 0, advanceSum = 0, paidSum = 0;
-            for(let d=1; d<=days; d++) {
-                let k=`${y}_${m}_${d}`, h=w.d[k]?.h||0, a=w.d[k]?.a||0, p=w.d[k]?.p||0;
-                let calcH = (h > 0) ? h : 0; hours += calcH; 
-                let accrued = calcH * (w.r/8);
-                grandAccrued += accrued;
-                advanceSum += a;
-                paidSum += p;
-                total += accrued - a - p;
-            }
-
-            grandAdvance += advanceSum;
-            grandPaid += paidSum;
-            grandBalance += total;
-
-            let daysVal = (hours / 8).toFixed(1).replace('.0', '');
-            let html = `<td class="cw">${w.n}<br><small>${dict[curL].h}: ${hours} | ${dict[curL].d}: ${daysVal}</small><br><input type="number" value="${w.r}" onchange="updR(${idx},this.value)"><br><span onclick="delW(${idx})" style="color:var(--sun);cursor:pointer;font-size:9px">УДАЛИТЬ</span></td>`;
+    <!-- ПРОДАЖА -->
+    <div id="section-sell" class="hidden">
+        <div class="card p-4 border-0 shadow-sm border-top border-success border-4">
+            <h4 class="fw-bold mb-4 text-success">Новая продажа</h4>
+            <div class="row bg-light p-3 rounded-4 mb-4 align-items-end g-3">
+                <div class="col-md-5">
+                    <label class="form-label small fw-bold">Выбранный товар</label>
+                    <div id="sellItemDisplay" class="form-control-lg bg-white border d-flex align-items-center px-3" style="min-height: 50px; font-size: 1rem;">Выберите товар ниже...</div>
+                    <input type="hidden" id="sellItemId">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Кол-во</label>
+                    <input type="number" class="form-control form-control-lg" id="sellQty" value="1" oninput="calculateSaleSum()">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Цена сделки</label>
+                    <input type="number" class="form-control form-control-lg text-success fw-bold" id="sellPriceOverride" oninput="calculateSaleSum()">
+                </div>
+                <div class="col-md-2">
+                    <button onclick="processSale()" class="btn btn-success w-100 py-3 fw-bold shadow">ПРОДАТЬ</button>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted">Итого к оплате:</span>
+                <span class="h2 mb-0 fw-bold text-dark"><span id="totalSaleLabel">0</span> <small>с.</small></span>
+            </div>
             
-            for(let d=1; d<=days; d++) {
-                let k=`${y}_${m}_${d}`, h=w.d[k]?.h||0, a=w.d[k]?.a||0, p=w.d[k]?.p||0;
-                let cellClass = h === 8 ? 'on' : (h === -1 ? 'off' : '');
-                let cellText = (h > 0 && h !== 8) ? h : '';
+            <input type="text" id="searchSell" class="form-control mb-3" placeholder="🔍 Поиск товара для продажи..." onkeyup="filterSellTable()">
+            <div class="table-responsive" style="max-height: 400px;">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light"><tr><th>Фото</th><th>Товар</th><th>Артикул</th><th>Остаток</th><th>Цена</th></tr></thead>
+                    <tbody id="tableSellBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ВЕСЬ СКЛАД -->
+    <div id="section-list" class="hidden">
+        <div class="card p-4 shadow-sm border-0">
+            <h2 class="fw-bold mb-4">📦 Складские запасы</h2>
+            <input type="text" id="searchList" class="form-control mb-3" placeholder="🔍 Найти в базе..." onkeyup="filterTable('searchList', 'tableListBody')">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead class="table-dark"><tr><th>Фото</th><th>Товар / Артикул</th><th>Кол-во</th><th>Закуп</th><th>Продажа</th><th>Действие</th></tr></thead>
+                    <tbody id="tableListBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ИСТОРИЯ -->
+    <div id="section-history" class="hidden">
+        <div class="card p-4 shadow-sm border-0">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                <h2 class="fw-bold mb-0">📜 Журнал операций</h2>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="small fw-bold text-muted">ПЕРИОД:</span>
+                    <select id="historyMonth" class="filter-select" onchange="renderAll()">
+                        <option value="0">Январь</option><option value="1">Февраль</option><option value="2">Март</option><option value="3">Апрель</option>
+                        <option value="4">Май</option><option value="5">Июнь</option><option value="6">Июль</option><option value="7">Август</option>
+                        <option value="8">Сентябрь</option><option value="9">Октябрь</option><option value="10">Ноябрь</option><option value="11">Декабрь</option>
+                    </select>
+                    <select id="historyYear" class="filter-select" onchange="renderAll()">
+                        <!-- Будет заполнено скриптом -->
+                    </select>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light"><tr><th>Дата</th><th>Фото</th><th>Тип</th><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th><th>Прибыль</th></tr></thead>
+                    <tbody id="tableHistoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОТЧЕТ -->
+    <div id="section-report" class="hidden">
+        <div class="card p-4 shadow-sm border-0">
+            <h2 class="fw-bold mb-4">📑 Детальный Отчет</h2>
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="stat-card bg-expense shadow-sm">
+                        <h6>Общие Закупки</h6>
+                        <h2 id="repCost">0</h2>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card bg-revenue shadow-sm">
+                        <h6>Общая Выручка</h6>
+                        <h2 id="repRevenue">0</h2>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card bg-profit shadow-sm">
+                        <h6>Чистая Прибыль</h6>
+                        <h2 id="repProfit">0</h2>
+                    </div>
+                </div>
+            </div>
+            
+            <h5 class="fw-bold mb-3">Хронология финансов</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border">
+                    <thead class="table-light text-uppercase small fw-bold">
+                        <tr><th>Дата</th><th>Операция</th><th>Товар</th><th>Кол-во</th><th>Сумма</th><th>Прибыль</th></tr>
+                    </thead>
+                    <tbody id="tableReportBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- АНАЛИТИКА -->
+    <div id="section-stats" class="hidden">
+        <div class="card p-4 shadow-sm border-0">
+            <h2 class="fw-bold mb-5 text-center">📊 Финансовая Аналитика</h2>
+            
+            <div class="row align-items-center">
+                <div class="col-md-5 text-center border-end">
+                    <h6 class="text-muted text-uppercase mb-4 fw-bold">Структура Финансов (%)</h6>
+                    <div style="max-width: 300px; margin: 0 auto;">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
                 
-                let sqClass = 'sq-a';
-                let sqVal = '$';
-                if(p > 0) {
-                    sqClass += ' on-pay';
-                    sqVal = p;
-                } else if(a > 0) {
-                    sqClass += ' on-adv';
-                    sqVal = a;
-                }
-
-                html += `<td class="cd ${new Date(y, parseInt(m), d).getDay()===0?'sunday':''}" oncontextmenu="return false;">
-                    <div class="sq-h ${cellClass}" 
-                         onpointerdown="onPointerDown(event)" 
-                         onpointermove="onPointerMove(event)" 
-                         onpointerup="fastH(event, ${idx},'${k}')" 
-                         oncontextmenu="setCus(event,${idx},'${k}')">${cellText}</div>
+                <div class="col-md-7 ps-md-5">
+                    <h6 class="text-muted text-uppercase mb-4 fw-bold">Сводные показатели</h6>
                     
-                    <div class="${sqClass}" 
-                         onpointerdown="handleTouchStart(event, ${idx}, '${k}', ${total})" 
-                         onpointermove="onPointerMove(event)" 
-                         onpointerup="handleTouchEnd(event, ${idx}, '${k}')"
-                         onpointercancel="handleTouchCancel()"
-                         oncontextmenu="openPayModal(event, ${idx},'${k}', ${total})">${sqVal}</div>
-                </td>`;
-            }
-            html += `<td class="ct">${fN(total)}</td>`;
-            let row = document.createElement('tr'); row.innerHTML = html; tb.appendChild(row);
-        });
+                    <div class="d-flex align-items-center mb-4 p-3 border-start border-danger border-4 bg-light rounded shadow-sm">
+                        <div class="flex-grow-1">
+                            <span class="text-muted small fw-bold">РАСХОДЫ (ЗАКУП)</span>
+                            <h3 class="mb-0 text-danger fw-bold" id="statCostTotal">0</h3>
+                        </div>
+                        <div class="h2 text-danger opacity-25">📉</div>
+                    </div>
 
-        document.getElementById('totalFooter').innerHTML = `
-            <div class="tf-item"><span class="tf-title">${dict[curL].total}</span><span class="tf-val">${fN(grandAccrued)}</span></div>
-            <div class="tf-item"><span class="tf-title">${dict[curL].totAdv}</span><span class="tf-val">${fN(grandAdvance)}</span></div>
-            <div class="tf-item"><span class="tf-title">${dict[curL].totPaid}</span><span class="tf-val" style="color:#60a5fa">${fN(grandPaid)}</span></div>
-            <div class="tf-item"><span class="tf-title">${dict[curL].totBal}</span><span class="tf-val">${fN(grandBalance)}</span></div>
-        `;
-    }
+                    <div class="d-flex align-items-center mb-4 p-3 border-start border-warning border-4 bg-light rounded shadow-sm">
+                        <div class="flex-grow-1">
+                            <span class="text-muted small fw-bold">ОБОРОТ (ВЫРУЧКА)</span>
+                            <h3 class="mb-0 text-warning fw-bold" id="statRevTotal">0</h3>
+                        </div>
+                        <div class="h2 text-warning opacity-25">💰</div>
+                    </div>
 
-    window.onPointerDown = (e) => {
-        touchStartX = e.clientX;
-        touchStartY = e.clientY;
-        isScrolling = false;
-    }
+                    <div class="d-flex align-items-center p-3 border-start border-success border-4 bg-light rounded shadow-sm">
+                        <div class="flex-grow-1">
+                            <span class="text-muted small fw-bold">ЧИСТАЯ ПРИБЫЛЬ</span>
+                            <h3 class="mb-0 text-success fw-bold" id="statProfitTotal">0</h3>
+                        </div>
+                        <div class="h2 text-success opacity-25">💹</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    window.onPointerMove = (e) => {
-        if (!touchStartX && !touchStartY) return;
-        let diffX = Math.abs(e.clientX - touchStartX);
-        let diffY = Math.abs(e.clientY - touchStartY);
-        if (diffX > 8 || diffY > 8) {
-            isScrolling = true;
-            clearTimeout(holdTimer);
+</div>
+
+<!-- МОДАЛКА РЕДАКТИРОВАНИЯ -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">✏️ Редактор товара</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="editId">
+                <div class="row mb-3">
+                    <div class="col-8">
+                        <label class="small fw-bold">Название</label><input type="text" id="editName" class="form-control mb-3">
+                        <label class="small fw-bold">Артикул</label><input type="text" id="editSku" class="form-control" readonly>
+                    </div>
+                    <div class="col-4">
+                        <div class="preview-img-container" style="height: 120px;" onclick="document.getElementById('editPhotoInput').click()">
+                            <img id="editImagePreview" src="">
+                        </div>
+                        <input type="file" class="hidden" id="editPhotoInput" accept="image/*" onchange="previewImg('editImagePreview', 'edit')">
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-4"><label class="small fw-bold">На складе</label><input type="number" id="editQty" class="form-control"></div>
+                    <div class="col-4"><label class="small fw-bold text-danger">Закуп</label><input type="number" id="editCost" class="form-control"></div>
+                    <div class="col-4"><label class="small fw-bold text-success">Продажа</label><input type="number" id="editSell" class="form-control"></div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-primary w-100 py-2 fw-bold" onclick="saveEdit()">Сохранить изменения</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_ITEMS = 'master_stock_v11';
+    const STORAGE_HIST = 'master_stock_hist_v11';
+    let inventory = JSON.parse(localStorage.getItem(STORAGE_ITEMS)) || [];
+    let historyLogs = JSON.parse(localStorage.getItem(STORAGE_HIST)) || [];
+    let currentPhoto = null;
+    let currentEditPhoto = null;
+    let videoStream = null;
+    let pieChartInstance = null;
+
+    function initDateFilters() {
+        const monthSelect = document.getElementById('historyMonth');
+        const yearSelect = document.getElementById('historyYear');
+        const now = new Date();
+        
+        monthSelect.value = now.getMonth();
+        
+        const currentYear = now.getFullYear();
+        yearSelect.innerHTML = '';
+        for(let y = currentYear - 2; y <= currentYear + 1; y++) {
+            const opt = document.createElement('option');
+            opt.value = y;
+            opt.textContent = y;
+            if(y === currentYear) opt.selected = true;
+            yearSelect.appendChild(opt);
         }
     }
 
-    window.fastH = (e, i, k) => {
-        if (isScrolling || (e.button && e.button !== 0)) return;
-        if(!workers[i].d[k]) workers[i].d[k]={};
-        let cur = workers[i].d[k].h || 0;
-        workers[i].d[k].h = (cur === 0) ? 8 : (cur === 8 ? -1 : 0);
-        saveData();
+    function sendNotify(msg, color = "#0d6efd") {
+        const box = document.getElementById('notify-box');
+        const t = document.createElement('div');
+        t.className = 'my-toast';
+        t.style.borderLeftColor = color;
+        t.innerHTML = `<b>${msg}</b>`;
+        box.appendChild(t);
+        setTimeout(() => {
+            t.style.opacity = '0';
+            t.style.transform = 'translateX(50px)';
+            t.style.transition = '0.3s';
+            setTimeout(() => t.remove(), 300);
+        }, 3500);
     }
 
-    window.handleTouchStart = (e, i, k, total) => {
-        if (e.button && e.button !== 0) return;
-        onPointerDown(e);
-        isLongPress = false;
-        holdTimer = setTimeout(() => {
-            if (!isScrolling) {
-                isLongPress = true;
-                if (navigator.vibrate) navigator.vibrate(50);
-                window.openPayModal(e, i, k, total);
+    async function startCamera() {
+        try {
+            videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            document.getElementById('video-feed').srcObject = videoStream;
+            document.getElementById('camera-wrapper').style.display = 'block';
+            document.getElementById('img-preview-box').style.display = 'none';
+        } catch (err) { sendNotify("Доступ к камере отклонен", "#dc3545"); }
+    }
+
+    function stopCamera() {
+        if (videoStream) videoStream.getTracks().forEach(track => track.stop());
+        document.getElementById('camera-wrapper').style.display = 'none';
+        document.getElementById('img-preview-box').style.display = 'block';
+    }
+
+    function takeSnapshot() {
+        const video = document.getElementById('video-feed');
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        currentPhoto = canvas.toDataURL('image/jpeg');
+        document.getElementById('imagePreview').src = currentPhoto;
+        stopCamera();
+    }
+
+    function saveItem() {
+        const name = document.getElementById('itemName').value.trim();
+        const sku = document.getElementById('itemSku').value.trim();
+        const qty = parseFloat(document.getElementById('itemQty').value) || 0;
+        const cost = parseFloat(document.getElementById('itemCost').value) || 0;
+        const sell = parseFloat(document.getElementById('itemSell').value) || 0;
+
+        if(!sku || !name) { sendNotify("Укажите Название и Артикул!", "#dc3545"); return; }
+
+        let existingBySku = inventory.find(i => i.sku === sku);
+
+        if (existingBySku) {
+            if (existingBySku.name.toLowerCase() !== name.toLowerCase()) {
+                sendNotify("Этот артикул уже занят другим товаром!", "#dc3545");
+                return; 
             }
-        }, 500);
-    }
-
-    window.handleTouchEnd = (e, i, k) => {
-        clearTimeout(holdTimer);
-        if (!isScrolling && !isLongPress && e.button === 0) {
-            setTimeout(() => window.fastA(i, k), 50);
-        }
-    }
-
-    window.handleTouchCancel = () => {
-        clearTimeout(holdTimer);
-        isScrolling = false;
-    }
-
-    window.saveData = async () => { 
-        if(mode==='local') {
-            localStorage.setItem('mp_data',JSON.stringify(workers));
+            existingBySku.qty += qty; 
+            existingBySku.cost = cost; 
+            existingBySku.sell = sell;
+            if(currentPhoto) existingBySku.img = currentPhoto;
+            sendNotify(`Товар [${sku}] обновлен (+${qty})`);
         } else {
-            setDoc(doc(db,"data",userUid),{w:workers});
+            const newItem = { id: Date.now(), name, sku, qty, cost, sell, img: currentPhoto };
+            inventory.push(newItem);
+            sendNotify("Новый товар добавлен в базу");
         }
-        render(); 
-    }
-    
-    window.updR = (i,v) => { workers[i].r = v; saveData(); }
-    window.delW = (i) => { if(confirm('Удалить?')) { workers.splice(i,1); saveData(); } }
 
-    window.fastA = (i, k) => {
-        let v = prompt(dict[curL].adv); 
-        if(v !== null) { 
-            if(!workers[i].d[k]) workers[i].d[k] = {}; 
-            let num = parseFloat(v) || 0;
-            workers[i].d[k].a = num;
-            workers[i].d[k].p = 0;
-            saveData(); 
-        }
+        historyLogs.unshift({ date: new Date().toISOString(), type: 'Приход', name, sku, qty, price: cost, profit: 0, img: (existingBySku ? existingBySku.img : currentPhoto) });
+        saveData();
+        resetAddForm();
     }
 
-    window.openPayModal = (e, i, k, remaining) => {
-        if(e) e.preventDefault();
-        if(remaining <= 0 && (!workers[i].d[k] || !workers[i].d[k].p)) {
-            alert("У мастера нет остатка к выплате!");
-            return;
-        }
+    function resetAddForm() {
+        document.getElementById('addForm').reset();
+        document.getElementById('imagePreview').src = 'https://via.placeholder.com/200?text=Вставить+фото';
+        document.getElementById('addTotalDisplay').innerText = '0';
+        currentPhoto = null;
+        stopCamera();
+    }
+
+    function processSale() {
+        const id = document.getElementById('sellItemId').value;
+        const q = parseFloat(document.getElementById('sellQty').value) || 0;
+        const p = parseFloat(document.getElementById('sellPriceOverride').value) || 0;
+
+        if(!id) { sendNotify("Сначала выберите товар из списка!", "#dc3545"); return; }
+        let item = inventory.find(i => i.id == id);
+        if(!item || item.qty < q || q <= 0) { sendNotify("Недостаточно товара на складе!", "#dc3545"); return; }
+
+        const profit = (p - item.cost) * q;
+        const total = q * p;
+        item.qty -= q;
+
+        historyLogs.unshift({ date: new Date().toISOString(), type: 'Продажа', name: item.name, sku: item.sku, qty: q, price: p, profit, img: item.img });
         
-        let payAmount = (workers[i].d[k] && workers[i].d[k].p) ? workers[i].d[k].p : remaining;
-        activePayTarget = { i, k, amount: payAmount };
-
-        document.getElementById('pay-msg').innerText = `Выплатить остаток ${fN(payAmount)} TJS мастеру ${workers[i].n}?`;
-        document.getElementById('modal-pay').classList.remove('hidden');
+        saveData();
+        sendNotify(`💰 ПРОДАНО: ${item.name}<br>Сумма: ${total.toLocaleString()} с.`, "#198754");
+        resetSellForm();
     }
 
-    window.closePayModal = () => {
-        document.getElementById('modal-pay').classList.add('hidden');
-        activePayTarget = null;
+    function resetSellForm() {
+        document.getElementById('sellItemId').value = '';
+        document.getElementById('sellQty').value = '1';
+        document.getElementById('sellPriceOverride').value = '';
+        document.getElementById('sellItemDisplay').innerText = 'Выберите товар ниже...';
+        document.getElementById('totalSaleLabel').innerText = '0';
     }
 
-    document.getElementById('pay-btn-yes').onclick = () => {
-        if(activePayTarget) {
-            const { i, k, amount } = activePayTarget;
-            if(!workers[i].d[k]) workers[i].d[k] = {};
-            workers[i].d[k].p = amount;
-            workers[i].d[k].a = 0;
-            saveData();
-        }
-        closePayModal();
+    function selectForSale(id) {
+        const item = inventory.find(i => i.id == id);
+        document.getElementById('sellItemId').value = item.id;
+        document.getElementById('sellPriceOverride').value = item.sell;
+        document.getElementById('sellItemDisplay').innerHTML = `<b>${item.name}</b> <small class="text-muted">(${item.sku})</small>`;
+        calculateSaleSum();
     }
 
-    window.setCus = (e,i,k) => { e.preventDefault(); let v = prompt(dict[curL].qh); if(v !== null) { if(!workers[i].d[k]) workers[i].d[k]={}; workers[i].d[k].h = parseInt(v) || 0; saveData(); } }
+    function calculateSaleSum() {
+        const q = parseFloat(document.getElementById('sellQty').value) || 0;
+        const p = parseFloat(document.getElementById('sellPriceOverride').value) || 0;
+        document.getElementById('totalSaleLabel').innerText = (q * p).toLocaleString();
+    }
 
-    window.genPDF = () => {
-        const { jsPDF } = window.jspdf;
-        const docP = new jsPDF('l', 'mm', 'a4'); 
-        const y = yS.value, m = mS.value;
-        const monthNameLat = tr(dict['ru'].mo[m]); 
+    function saveData() {
+        localStorage.setItem(STORAGE_ITEMS, JSON.stringify(inventory));
+        localStorage.setItem(STORAGE_HIST, JSON.stringify(historyLogs));
+        renderAll();
+    }
 
-        docP.setFontSize(18);
-        docP.setTextColor(249, 115, 22);
-        docP.text(`DIZEL CENTRE REPORT - ${monthNameLat} ${y}`, 148, 15, {align:"center"});
-        
-        let grandTotal = 0;
-        let rows = workers.map(w => {
-            let totalSalary = 0, totalHours = 0, totalAdvance = 0, totalPaid = 0; 
-            const dCount = new Date(y, parseInt(m)+1, 0).getDate();
-            for(let d=1; d<=dCount; d++){
-                let k = `${y}_${m}_${d}`, h = w.d[k]?.h || 0, a = w.d[k]?.a || 0, p = w.d[k]?.p || 0;
-                let cH = h > 0 ? h : 0; 
-                totalHours += cH; 
-                totalAdvance += a;
-                totalPaid += p;
-                totalSalary += (cH * (w.r/8)) - a - p;
-            }
-            grandTotal += totalSalary;
-            
-            let daysFormatted = (totalHours / 8).toFixed(1).replace('.0', '');
-            
-            return [
-                tr(w.n), 
-                w.r, 
-                totalHours, 
-                daysFormatted, 
-                fN(totalAdvance), 
-                fN(totalPaid),
-                fN(totalSalary) + " TJS"
-            ];
+    function showSection(s) {
+        document.querySelectorAll('.main-content > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById('section-' + s).classList.remove('hidden');
+        document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+        document.getElementById('link-' + s).classList.add('active');
+        if(s === 'stats') renderStats();
+        if(s === 'report') updateReport();
+        if(s === 'history') renderAll(); 
+    }
+
+    function renderAll() {
+        const bAdd = document.getElementById('tableAddBody');
+        const bSell = document.getElementById('tableSellBody');
+        const bList = document.getElementById('tableListBody');
+        const bHist = document.getElementById('tableHistoryBody');
+        if(!bAdd) return;
+
+        bAdd.innerHTML = ''; bSell.innerHTML = ''; bList.innerHTML = ''; bHist.innerHTML = '';
+        inventory.sort((a,b) => a.name.localeCompare(b.name));
+
+        inventory.forEach(i => {
+            const img = `<img src="${i.img || 'https://via.placeholder.com/50'}" class="item-img-thumb" onclick="event.stopPropagation(); viewPhoto(this.src)">`;
+            bAdd.innerHTML += `<tr class="table-row-clickable" onclick="fillAddForm(${i.id})"><td>${img}</td><td><b>${i.name}</b><br><small>${i.sku}</small></td><td>${i.qty}</td><td>${i.cost}</td><td>${i.sell}</td></tr>`;
+            bSell.innerHTML += `<tr class="table-row-clickable" onclick="selectForSale(${i.id})"><td>${img}</td><td><b>${i.name}</b></td><td>${i.sku}</td><td>${i.qty}</td><td><b>${i.sell}</b></td></tr>`;
+            bList.innerHTML += `<tr><td>${img}</td><td><b>${i.name}</b><br><small>${i.sku}</small></td><td>${i.qty}</td><td>${i.cost}</td><td>${i.sell}</td><td><button class="btn btn-sm btn-outline-primary" onclick="openEditModal(${i.id})">✏️</button></td></tr>`;
         });
 
-        rows.push([
-            { content: 'GRAND TOTAL:', colSpan: 6, styles: { halign: 'right', fontStyle: 'bold' } },
-            { content: fN(grandTotal) + " TJS", styles: { fontStyle: 'bold', fillColor: [249, 115, 22], textColor: 255 } }
-        ]);
+        const selectedMonth = parseInt(document.getElementById('historyMonth').value);
+        const selectedYear = parseInt(document.getElementById('historyYear').value);
 
-        docP.autoTable({ 
-            head: [['Master Name', 'Rate/Day', 'Hours', 'Days(8h)', 'Advance', 'Paid Out', 'Remaining']], 
-            body: rows, 
-            startY: 25, 
-            theme: 'grid', 
-            headStyles: { fillColor: [249, 115, 22], halign: 'center' },
-            styles: { fontSize: 10, halign: 'center', cellPadding: 3 },
-            columnStyles: {
-                0: { halign: 'left', fontStyle: 'bold' },
-                6: { fontStyle: 'bold' }
-            }
+        const filteredHistory = historyLogs.filter(h => {
+            const d = new Date(h.date);
+            return d.getMonth() === selectedMonth && d.getFullYear() === selectedYear;
         });
 
-        docP.save(`Dizel_Centre_Report_${monthNameLat}_${y}.pdf`);
+        filteredHistory.forEach(h => {
+            const isSale = h.type === 'Продажа';
+            bHist.innerHTML += `<tr><td><small>${new Date(h.date).toLocaleDateString()}</small></td><td><img src="${h.img || ''}" class="item-img-thumb"></td><td><span class="badge ${isSale ? 'bg-success' : 'bg-danger'} badge-type">${h.type}</span></td><td>${h.name}</td><td>${h.qty}</td><td>${h.price}</td><td>${(h.qty*h.price).toLocaleString()}</td><td class="fw-bold ${isSale ? 'text-success' : ''}">${h.profit ? h.profit.toLocaleString() : ''}</td></tr>`;
+        });
+
+        if (filteredHistory.length === 0) {
+            bHist.innerHTML = `<tr><td colspan="8" class="text-center py-5 text-muted">За этот период операций не найдено</td></tr>`;
+        }
     }
 
-    const mS=document.getElementById('mS'), yS=document.getElementById('yS');
-    for(let y=2025; y<=2028; y++) yS.add(new Option(y, y, false, y===new Date().getFullYear()));
-    if(localStorage.getItem('user_mode')) { mode = localStorage.getItem('user_mode'); userUid = localStorage.getItem('user_uid') || 'local_user'; checkPinSetup(); }
-    setLang('ru');
+    function fillAddForm(id) {
+        const i = inventory.find(x => x.id == id);
+        document.getElementById('itemSku').value = i.sku;
+        document.getElementById('itemName').value = i.name;
+        document.getElementById('itemCost').value = i.cost;
+        document.getElementById('itemSell').value = i.sell;
+        document.getElementById('imagePreview').src = i.img || 'https://via.placeholder.com/200?text=Вставить+фото';
+        currentPhoto = i.img;
+        updateAddTotal();
+        sendNotify("Данные товара подгружены для пополнения");
+    }
+
+    function updateAddTotal() {
+        const q = parseFloat(document.getElementById('itemQty').value) || 0;
+        const c = parseFloat(document.getElementById('itemCost').value) || 0;
+        document.getElementById('addTotalDisplay').innerText = (q * c).toLocaleString();
+    }
+
+    function updateReport() {
+        let costTotal = historyLogs.filter(h => h.type === 'Приход').reduce((s, h) => s + (h.price * h.qty), 0);
+        let revTotal = historyLogs.filter(h => h.type === 'Продажа').reduce((s, h) => s + (h.price * h.qty), 0);
+        let profTotal = historyLogs.filter(h => h.type === 'Продажа').reduce((s, h) => s + h.profit, 0);
+        
+        document.getElementById('repCost').innerText = costTotal.toLocaleString() + ' с.';
+        document.getElementById('repRevenue').innerText = revTotal.toLocaleString() + ' с.';
+        document.getElementById('repProfit').innerText = profTotal.toLocaleString() + ' с.';
+        
+        const body = document.getElementById('tableReportBody'); body.innerHTML = '';
+        historyLogs.slice(0, 50).forEach(h => {
+            const isSale = h.type === 'Продажа';
+            body.innerHTML += `<tr>
+                <td>${new Date(h.date).toLocaleDateString()}</td>
+                <td><span class="${isSale ? 'text-success fw-bold' : 'text-danger'}">${h.type}</span></td>
+                <td>${h.name}</td>
+                <td>${h.qty}</td>
+                <td>${(h.price*h.qty).toLocaleString()}</td>
+                <td class="${isSale ? 'text-success fw-bold' : ''}">${h.profit ? h.profit.toLocaleString() : '-'}</td>
+            </tr>`;
+        });
+    }
+
+    function renderStats() {
+        let costTotal = historyLogs.filter(h => h.type === 'Приход').reduce((s, h) => s + (h.price * h.qty), 0);
+        let revTotal = historyLogs.filter(h => h.type === 'Продажа').reduce((s, h) => s + (h.price * h.qty), 0);
+        let profTotal = historyLogs.filter(h => h.type === 'Продажа').reduce((s, h) => s + h.profit, 0);
+
+        document.getElementById('statCostTotal').innerText = costTotal.toLocaleString() + ' с.';
+        document.getElementById('statRevTotal').innerText = revTotal.toLocaleString() + ' с.';
+        document.getElementById('statProfitTotal').innerText = profTotal.toLocaleString() + ' с.';
+
+        if(pieChartInstance) pieChartInstance.destroy();
+        
+        const totalVolume = costTotal + revTotal + profTotal;
+        const data = totalVolume === 0 ? [1,1,1] : [costTotal, revTotal, profTotal];
+
+        pieChartInstance = new Chart(document.getElementById('pieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Расходы', 'Оборот', 'Прибыль'],
+                datasets: [{
+                    data: data,
+                    backgroundColor: ['#ee5253', '#feca57', '#1dd1a1'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                let value = context.parsed;
+                                let sum = context.dataset.data.reduce((a, b) => a + b, 0);
+                                let percentage = ((value / sum) * 100).toFixed(1) + "%";
+                                return `${label}: ${value.toLocaleString()} с. (${percentage})`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function openEditModal(id) {
+        const i = inventory.find(x => x.id == id);
+        document.getElementById('editId').value = i.id;
+        document.getElementById('editName').value = i.name;
+        document.getElementById('editSku').value = i.sku;
+        document.getElementById('editQty').value = i.qty;
+        document.getElementById('editCost').value = i.cost;
+        document.getElementById('editSell').value = i.sell;
+        document.getElementById('editImagePreview').src = i.img || 'https://via.placeholder.com/150';
+        currentEditPhoto = i.img;
+        new bootstrap.Modal(document.getElementById('editModal')).show();
+    }
+
+    function saveEdit() {
+        const i = inventory.find(x => x.id == document.getElementById('editId').value);
+        i.name = document.getElementById('editName').value;
+        i.qty = parseFloat(document.getElementById('editQty').value);
+        i.cost = parseFloat(document.getElementById('editCost').value);
+        i.sell = parseFloat(document.getElementById('editSell').value);
+        if(currentEditPhoto) i.img = currentEditPhoto;
+        saveData();
+        bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+        sendNotify("Изменения сохранены");
+    }
+
+    function previewImg(tid, mode) {
+        const file = event.target.files[0];
+        if(!file) return;
+        const r = new FileReader();
+        r.onload = () => { 
+            document.getElementById(tid).src = r.result; 
+            if(mode === 'edit') currentEditPhoto = r.result; else currentPhoto = r.result;
+        };
+        r.readAsDataURL(file);
+    }
+
+    window.onpaste = (e) => {
+        const items = e.clipboardData.items;
+        for (let i of items) {
+            if (i.kind === 'file') {
+                const r = new FileReader();
+                r.onload = (ev) => { 
+                    document.getElementById('imagePreview').src = ev.target.result; 
+                    currentPhoto = ev.target.result; 
+                    sendNotify("Фото вставлено из буфера");
+                };
+                r.readAsDataURL(i.getAsFile());
+            }
+        }
+    };
+
+    function filterSellTable() {
+        let v = document.getElementById('searchSell').value.toLowerCase();
+        let rows = document.getElementById('tableSellBody').rows;
+        for (let r of rows) { r.style.display = r.innerText.toLowerCase().includes(v) ? '' : 'none'; }
+    }
+
+    function filterTable(iid, tid) {
+        let v = document.getElementById(iid).value.toLowerCase();
+        let rows = document.getElementById(tid).rows;
+        for (let r of rows) { r.style.display = r.innerText.toLowerCase().includes(v) ? '' : 'none'; }
+    }
+
+    function viewPhoto(s) { document.getElementById('fullImg').src = s; new bootstrap.Modal(document.getElementById('imgModal')).show(); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initDateFilters();
+        renderAll();
+    });
 </script>
+
+<div class="modal fade" id="imgModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0 text-center">
+            <img id="fullImg" src="" style="max-width: 100%; border-radius: 15px; box-shadow: 0 0 50px rgba(0,0,0,0.5);">
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
