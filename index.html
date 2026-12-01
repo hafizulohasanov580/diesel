@@ -179,15 +179,18 @@
 <div id="screen-login" class="screen">
     <div class="box">
         <div class="logo">DIESEL <span>CENTRE</span></div>
-        <button class="btn btn-white" id="btn-google">G Google (Облако)</button>
-        <button class="btn btn-dark" onclick="authLocal()">💾 Только устройство</button>
+        <div id="login-loading" style="font-weight:bold; opacity:0.75; padding:14px 0;">⟳ Загрузка…</div>
+        <button class="btn btn-white hidden" id="btn-google"><b style="color:#4285f4">G</b>&nbsp; Войти через Google</button>
+        <div id="login-err" style="color:var(--sun); font-size:11px; margin-top:10px; min-height:14px;"></div>
     </div>
 </div>
 <div id="screen-pin" class="screen hidden">
     <div class="box">
+        <div id="pin-user" style="font-size:11px; opacity:0.75; margin-bottom:6px; word-break:break-all;"></div>
         <h3 id="pin-title">Введите PIN</h3>
         <input type="tel" id="pin-input" style="width:100%; font-size:28px; text-align:center; padding:10px; border-radius:8px; border:1px solid var(--brd); background:var(--bg); color:var(--txt);" maxlength="4">
         <button class="btn btn-orange" onclick="checkPin()" id="btn-login-text">ВХОД</button>
+        <button class="btn btn-dark" onclick="logout()" id="btn-switch" style="font-size:12px; padding:10px;">Сменить аккаунт</button>
     </div>
 </div>
 <div id="modal-pay" class="screen hidden">
@@ -212,7 +215,7 @@
             <button onclick="openStats()" class="btn-act" id="btn-stats" title="Аналитика">📊</button>
             <button onclick="genPDF()" class="btn-act">PDF</button>
             <button onclick="addW()" class="btn-act" style="background:var(--p); color:#fff">+</button>
-            <button id="btn-exit" onclick="location.reload()" style="background:var(--sun); color:#fff; border:none; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:10px">EXIT</button>
+            <button id="btn-exit" onclick="logout()" style="background:var(--sun); color:#fff; border:none; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:10px">EXIT</button>
         </div>
     </div>
     <div class="date-panel">
@@ -258,7 +261,7 @@
 </div>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
-    import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+    import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, enableMultiTabIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
     const firebaseConfig = { apiKey: "AIzaSyBwc9X7c_8UHCb1KlKBLzwbBWHlf22s7a8", authDomain: "dizel-8f122.firebaseapp.com", projectId: "dizel-8f122", storageBucket: "dizel-8f122.firebasestorage.app", messagingSenderId: "648148623489", appId: "1:648148623489:web:193a3b9df407c5babfed80" };
     const app = initializeApp(firebaseConfig);
@@ -267,6 +270,8 @@
     // офлайн-кэш Firestore: неотправленные записи хранятся в браузере и уходят в облако при следующем запуске
     try { enableMultiTabIndexedDbPersistence(db).catch(() => {}); } catch (e) {}
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" }); // всегда даём выбрать аккаунт
+    setPersistence(auth, browserLocalPersistence).catch(() => {}); // вход запоминается надолго
 
     // --- Звуковые эффекты интерфейса (реальный записанный клик + синтез через Web Audio API) ---
     let audioCtx = null;
@@ -328,7 +333,7 @@
         });
     }
 
-    let mode = 'local', userUid = 'local_user', pinCode = null, workers = [], curL = 'ru';
+    let mode = 'cloud', userUid = null, userEmail = '', pinCode = null, workers = [], curL = 'ru';
     let activePayTarget = null;
     let touchStartX = 0, touchStartY = 0, isScrolling = false, holdTimer = null, isLongPress = false;
     const dict = {
@@ -342,19 +347,89 @@
         const map = {'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'j','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ы':'y','э':'e','ю':'yu','я':'ya','ҷ':'j','қ':'q','ҳ':'h','ӯ':'u','ғ':'gh'};
         return s.toLowerCase().split('').map(c => map[c] || c).join('').toUpperCase();
     };
-    window.authLocal = () => { mode = 'local'; localStorage.setItem('user_mode', 'local'); checkPinSetup(); }
-    document.getElementById('btn-google').onclick = () => signInWithPopup(auth, provider).then(r => { mode = 'cloud'; userUid = r.user.uid; localStorage.setItem('user_mode', 'cloud'); localStorage.setItem('user_uid', r.user.uid); checkPinSetup(); });
+    // ===== Вход через Google =====
+    // Firebase сам запоминает вход (обычно навсегда, пока не нажать «Выход»).
+    // Приложение ждёт, пока Firebase подтвердит вход, и только потом обращается к облаку.
+    const show = (id) => ['screen-login', 'screen-pin', 'screen-app', 'screen-stats'].forEach(x => document.getElementById(x).classList.toggle('hidden', x !== id));
+    function showLogin(err) {
+        show('screen-login');
+        document.getElementById('login-loading').classList.add('hidden');
+        document.getElementById('btn-google').classList.remove('hidden');
+        document.getElementById('login-err').innerText = err || '';
+    }
+    let signingIn = false;
+    document.getElementById('btn-google').onclick = async () => {
+        if (signingIn) return;
+        signingIn = true;
+        document.getElementById('login-err').innerText = '';
+        try {
+            await signInWithPopup(auth, provider); // дальше всё сделает onAuthStateChanged
+        } catch (e) {
+            const c = e && e.code || '';
+            if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') {
+                try { await signInWithRedirect(auth, provider); } catch (e2) { showLogin('Ошибка входа: ' + (e2.code || e2.message)); }
+            } else if (c !== 'auth/popup-closed-by-user' && c !== 'auth/cancelled-popup-request') {
+                showLogin(c === 'auth/network-request-failed' ? 'Нет интернета' : 'Ошибка входа: ' + (c || e.message));
+            }
+        } finally { signingIn = false; }
+    };
+    getRedirectResult(auth).catch(() => {});
+    let authStarted = false;
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            if (authStarted && user.uid === userUid) return;
+            authStarted = true;
+            userUid = user.uid; userEmail = user.email || '';
+            try { localStorage.setItem('user_uid', user.uid); localStorage.setItem('user_mode', 'cloud'); } catch (e) {}
+            checkPinSetup();
+        } else {
+            authStarted = false; userUid = null;
+            showLogin();
+        }
+    });
+    window.logout = async () => {
+        if (syncState !== 'ok' && !confirm(SYNC_TXT[curL].leave)) return;
+        const uid = userUid;
+        try { await signOut(auth); } catch (e) {}
+        try {
+            const bk = uid && JSON.parse(localStorage.getItem('mp_cloud_backup_' + uid) || 'null');
+            if (!bk || bk.synced) localStorage.removeItem('mp_cloud_backup_' + uid);
+            localStorage.removeItem('pin_' + uid);
+            localStorage.removeItem('user_uid'); localStorage.removeItem('user_mode');
+        } catch (e) {}
+        clearTimeout(syncRetryT); syncDirty = false; syncState = 'ok';
+        workers = []; pinCode = null; cloudReady = false; lastScrolledMonth = '';
+        document.getElementById('pin-input').value = '';
+        if (history.state && history.state.stats) { try { history.replaceState(null, ''); } catch (e) {} }
+        showLogin();
+    };
     async function checkPinSetup() {
-        if(mode === 'local') pinCode = localStorage.getItem('mp_pin');
-        else { const ds = await getDoc(doc(db, "users", userUid)); if(ds.exists()) pinCode = ds.data().pin; }
-        document.getElementById('screen-login').classList.add('hidden');
-        document.getElementById('screen-pin').classList.remove('hidden');
-        document.getElementById('pin-title').innerText = pinCode ? dict[curL].pinT : dict[curL].pinN;
+        // PIN берём сначала с устройства (мгновенно), потом уточняем в облаке
+        pinCode = localStorage.getItem('pin_' + userUid);
+        document.getElementById('pin-user').innerText = userEmail;
+        document.getElementById('pin-input').value = '';
+        show('screen-pin');
+        const setTitle = () => document.getElementById('pin-title').innerText = pinCode ? dict[curL].pinT : dict[curL].pinN;
+        setTitle();
+        try {
+            const ds = await getDoc(doc(db, "users", userUid));
+            const cloudPin = ds.exists() ? ds.data().pin : null;
+            if (cloudPin) { pinCode = cloudPin; try { localStorage.setItem('pin_' + userUid, cloudPin); } catch (e) {} }
+            setTitle();
+        } catch (e) { /* нет связи — используем PIN с устройства */ }
+        setTimeout(() => document.getElementById('pin-input').focus(), 50);
     }
     window.checkPin = async function() {
-        const v = document.getElementById('pin-input').value;
-        if(!pinCode) { pinCode = v; if(mode==='local') localStorage.setItem('mp_pin',v); else await setDoc(doc(db,"users",userUid),{pin:v}); loadData(); }
-        else if(v === pinCode) loadData(); else alert("Error!");
+        const v = document.getElementById('pin-input').value.trim();
+        if (!v) return;
+        if (!pinCode) {
+            if (v.length < 4) { alert(dict[curL].pinN + ': 4'); return; }
+            pinCode = v;
+            try { localStorage.setItem('pin_' + userUid, v); } catch (e) {}
+            setDoc(doc(db, "users", userUid), { pin: v }).catch(() => {});
+            loadData();
+        } else if (v === pinCode) loadData();
+        else { alert("PIN ✕"); document.getElementById('pin-input').value = ''; }
     }
     // ---- надёжное сохранение в облако ----
     const SYNC_TXT = { ru: { ok: "✓ Сохранено", saving: "⟳ Сохранение…", error: "⚠ Нет связи", leave: "Изменения ещё сохраняются. Закрыть?" },
@@ -372,12 +447,15 @@
         el.innerText = SYNC_TXT[curL][st];
     }
     async function pushCloud() {
+        if (!cloudReady || !userUid) return;
         if (syncInFlight) { syncDirty = true; return; }
         clearTimeout(syncRetryT);
         syncInFlight = true; syncDirty = false; setSync('saving');
         const t = Date.now();
         try {
-            await setDoc(doc(db, "data", userUid), { w: JSON.parse(JSON.stringify(workers)), t });
+            const uid = userUid;
+            await setDoc(doc(db, "data", uid), { w: JSON.parse(JSON.stringify(workers)), t });
+            if (uid !== userUid) { syncInFlight = false; return; }
             const bk = readBk();
             if (bk && bk.t <= t) { bk.synced = true; try { localStorage.setItem(bkKey(), JSON.stringify(bk)); } catch (e) {} }
             syncInFlight = false;
@@ -395,28 +473,40 @@
     });
 
     async function loadData() {
-        document.getElementById('screen-pin').classList.add('hidden');
-        document.getElementById('screen-app').classList.remove('hidden');
-        if(mode === 'local') { workers = JSON.parse(localStorage.getItem('mp_data')) || []; render(); return; }
-        setSync('saving');
+        show('screen-app');
+        const uid = userUid;
         const bk = readBk();
+        // 1) мгновенно показываем последнюю копию с устройства — без ожидания интернета
+        if (bk) { workers = bk.w || []; cloudReady = true; render(); }
+        else { workers = []; render(); }
+        setSync('saving');
+        // 2) подтягиваем свежие данные из облака
         let cloudW = null, cloudT = 0, ok = false;
         try {
-            const ds = await getDoc(doc(db,"data",userUid));
+            const ds = await getDoc(doc(db, "data", uid));
             ok = true;
             if (ds.exists()) { cloudW = ds.data().w || []; cloudT = ds.data().t || 0; }
         } catch (e) { ok = false; }
+        if (uid !== userUid) return; // пока грузили, вышли из аккаунта
         if (bk && !bk.synced && bk.t > cloudT) {
             // на устройстве есть изменения, которые не успели уйти в облако — отправляем их
             workers = bk.w || []; cloudReady = true; render(); pushCloud(); return;
         }
         if (!ok) {
-            // облако недоступно: показываем последнюю копию с устройства и пробуем снова
-            if (bk) { workers = bk.w || []; cloudReady = true; } render(); setSync('error');
-            setTimeout(loadData, 3000);
+            setSync('error');
+            setTimeout(() => { if (uid === userUid) loadData(); }, 4000);
             return;
         }
         workers = cloudW || []; cloudReady = true;
+        // перенос старых данных из режима «Только устройство»
+        let oldLocal = null;
+        try { oldLocal = JSON.parse(localStorage.getItem('mp_data') || 'null'); } catch (e) {}
+        if (!workers.length && Array.isArray(oldLocal) && oldLocal.length &&
+            confirm(`На этом устройстве есть табель (${oldLocal.length} мастеров) из режима «Только устройство». Перенести его в аккаунт ${userEmail}?`)) {
+            workers = oldLocal;
+            try { localStorage.setItem('mp_data_migrated', localStorage.getItem('mp_data')); localStorage.removeItem('mp_data'); } catch (e) {}
+            render(); saveData(); return;
+        }
         try { localStorage.setItem(bkKey(), JSON.stringify({ w: workers, t: cloudT, synced: true })); } catch (e) {}
         render(); setSync('ok');
     }
@@ -582,14 +672,10 @@
         isScrolling = false;
     }
     window.saveData = async () => {
-        if(mode==='local') {
-            localStorage.setItem('mp_data',JSON.stringify(workers));
-        } else {
-            if (!cloudReady) { alert(SYNC_TXT[curL].error); return; }
-            // сначала мгновенно сохраняем копию на устройстве, потом отправляем в облако
-            try { localStorage.setItem(bkKey(), JSON.stringify({ w: workers, t: Date.now(), synced: false })); } catch (e) {}
-            pushCloud();
-        }
+        if (!cloudReady || !userUid) { alert(SYNC_TXT[curL].saving); render(); return; }
+        // сначала мгновенно сохраняем копию на устройстве, потом отправляем в облако
+        try { localStorage.setItem(bkKey(), JSON.stringify({ w: workers, t: Date.now(), synced: false })); } catch (e) {}
+        pushCloud();
         render();
     }
 
@@ -940,7 +1026,6 @@
         docP.save(`Diesel_Centre_Analytics_${dnISO(from)}_${dnISO(to)}.pdf`);
     };
     for(let y=2025; y<=Math.max(2028, new Date().getFullYear()+2); y++) yS.add(new Option(y, y, false, y===new Date().getFullYear()));
-    if(localStorage.getItem('user_mode')) { mode = localStorage.getItem('user_mode'); userUid = localStorage.getItem('user_uid') || 'local_user'; checkPinSetup(); }
     setLang('ru');
     attachKeySound(document.getElementById('pin-input'));
     document.getElementById('pin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkPin(); });
