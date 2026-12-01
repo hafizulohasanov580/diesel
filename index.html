@@ -15,8 +15,8 @@
 <meta name="apple-mobile-web-app-title" content="Diesel Centre">
 
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
     <style>
         :root { --p: #f97316; --bg: #0f172a; --card: #1e293b; --txt: #f8fafc; --brd: #475569; --s: #22c55e; --sun: #ef4444; --pay: #3b82f6; }
         body.light { --bg: #f8fafc; --card: #ffffff; --txt: #0f172a; --brd: #cbd5e1; --sun: #ef4444; }
@@ -27,7 +27,7 @@
         @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
         body {
-            margin: 0; color: var(--txt); font-size: 12px; height: 100vh; height: 100dvh; display: flex; flex-direction: column; user-select: none;
+            margin: 0; color: var(--txt); font-size: 12px; height: 100vh; height: 100dvh; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
             background:
                 radial-gradient(circle at 12% 8%, rgba(249, 115, 22, 0.16), transparent 42%),
                 radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14), transparent 40%),
@@ -83,6 +83,8 @@
 
         .cd.sunday { background-color: rgba(255, 0, 0, 0.35) !important; color: #ff3333 !important; font-weight: bold; }
         thead th.cd.sunday { background-color: #ff0000 !important; color: #ffffff !important; }
+        thead th.cd.today { background: var(--p) !important; color: #fff !important; border-radius: 6px 6px 0 0; }
+        td.cd.today { background: rgba(249,115,22,0.10); box-shadow: inset 1px 0 0 var(--p), inset -1px 0 0 var(--p); }
         .ct { width: 80px; position: sticky; right: 0; background: var(--card); z-index: 40; border-left: 2px solid var(--p); text-align: center; color: var(--s); font-weight: 900; font-size: 13px; }
 
         .sq-h { width: 24px; height: 24px; border: 1px solid var(--brd); border-radius: 5px; margin: 3px auto; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--bg); font-size: 12px; color: var(--p); font-weight: bold; user-select: none; }
@@ -141,6 +143,8 @@
         .st-share { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
         .st-share-bar { width: 60px; height: 6px; background: var(--bg); border-radius: 4px; overflow: hidden; }
         .st-share-bar b { display: block; height: 100%; background: var(--p); border-radius: 4px; }
+        .st-tip { font-size: 11px; margin-top: 8px; min-height: 14px; text-align: center; }
+        .st-tip:empty { display: none; }
         .st-empty { text-align: center; padding: 30px 10px; opacity: 0.6; font-weight: bold; }
         /* экран целиком влезает на телефоне: нижняя полоса итогов не уходит под панель браузера / «чёлку» */
         #screen-app { height: 100vh; height: 100dvh; }
@@ -328,9 +332,9 @@
     let activePayTarget = null;
     let touchStartX = 0, touchStartY = 0, isScrolling = false, holdTimer = null, isLongPress = false;
     const dict = {
-        ru: { m: "МАСТЕР", t: "ИТОГО", h: "Ч", d: "Д", r: "Ст", ph: "Имя мастера", exit: "ВЫХОД", pinT: "Введите PIN", pinN: "Новый PIN", enter: "ВХОД", adv: "Сумма аванса:", qh: "Часы:", mo: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"], total: "ФОНД ЗП:", totAdv: "АВАНСЫ:", totPaid: "ВЫПЛАЧЕНО:", totBal: "ОСТАТОК:" },
-        tj: { m: "УСТО", t: "ҶАЪМ", h: "С", d: "Р", r: "Н", ph: "Номи усто", exit: "ХУРУҶ", pinT: "Рамз", pinN: "Рамзи нав", enter: "ВОРУД", adv: "Маблағи аванс:", qh: "Соат:", mo: ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"], total: "ФОНДИ ИШХАҚҚИ:", totAdv: "АВАНСҲО:", totPaid: "ДОДА ШУД:", totBal: "БОҚИМОНДА:" },
-        en: { m: "MASTER", t: "TOTAL", h: "H", d: "D", r: "R", ph: "Name", exit: "EXIT", pinT: "PIN", pinN: "New PIN", enter: "LOGIN", adv: "Advance amount:", qh: "Hours:", mo: ["January","February","March","April","May","June","July","August","September","October","November","December"], total: "PAYROLL FUND:", totAdv: "ADVANCES:", totPaid: "PAID OUT:", totBal: "REMAINING:" }
+        ru: { m: "МАСТЕР", t: "ИТОГО", h: "Ч", d: "Д", r: "Ст", ph: "Имя мастера", exit: "ВЫХОД", pinT: "Введите PIN", pinN: "Новый PIN", enter: "ВХОД", adv: "Сумма аванса:", qh: "Часы:", mo: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"], total: "ФОНД ЗП:", totAdv: "АВАНСЫ:", totPaid: "ВЫПЛАЧЕНО:", totBal: "ОСТАТОК:", del: "УДАЛИТЬ", delQ: "Удалить мастера" },
+        tj: { m: "УСТО", t: "ҶАЪМ", h: "С", d: "Р", r: "Н", ph: "Номи усто", exit: "ХУРУҶ", pinT: "Рамз", pinN: "Рамзи нав", enter: "ВОРУД", adv: "Маблағи аванс:", qh: "Соат:", mo: ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"], total: "ФОНДИ ИШХАҚҚИ:", totAdv: "АВАНСҲО:", totPaid: "ДОДА ШУД:", totBal: "БОҚИМОНДА:", del: "НЕСТ КАРДАН", delQ: "Нест кардани усто" },
+        en: { m: "MASTER", t: "TOTAL", h: "H", d: "D", r: "R", ph: "Name", exit: "EXIT", pinT: "PIN", pinN: "New PIN", enter: "LOGIN", adv: "Advance amount:", qh: "Hours:", mo: ["January","February","March","April","May","June","July","August","September","October","November","December"], total: "PAYROLL FUND:", totAdv: "ADVANCES:", totPaid: "PAID OUT:", totBal: "REMAINING:", del: "DELETE", delQ: "Delete master" }
     };
     window.toggleTheme = () => document.getElementById('mainBody').classList.toggle('light');
     window.fN = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -435,6 +439,18 @@
         let n = prompt(dict[curL].ph);
         if(n) { workers.push({n:n, r:170, d:{}}); saveData(); }
     }
+    const isTodayYMD = (y, m, d) => { const t = new Date(); return t.getFullYear() === +y && t.getMonth() === +m && t.getDate() === d; };
+    let lastScrolledMonth = '';
+    function scrollToToday() {
+        const key = yS.value + '_' + mS.value;
+        if (key === lastScrolledMonth) return;
+        if (document.getElementById('screen-app').classList.contains('hidden')) return;
+        lastScrolledMonth = key;
+        const th = document.querySelector('#hRow th.today'), view = document.querySelector('#screen-app .view');
+        if (!th || !view) { view && (view.scrollLeft = 0); return; }
+        const cw = document.getElementById('th-m').offsetWidth;
+        view.scrollLeft = Math.max(0, th.offsetLeft - cw - th.offsetWidth * 3);
+    }
     window.render = function() {
         const y=yS.value, m=mS.value, days=new Date(y, parseInt(m)+1, 0).getDate();
         const hr = document.getElementById('hRow');
@@ -443,6 +459,7 @@
         for(let d=1; d<=days; d++) {
             let th = document.createElement('th'); th.className='cd'; th.innerText=d;
             if(new Date(y, parseInt(m), d).getDay() === 0) th.classList.add('sunday');
+            if(isTodayYMD(y, m, d)) th.classList.add('today');
             hr.insertBefore(th, hr.children[d]);
         }
 
@@ -464,7 +481,7 @@
             grandPaid += paidSum;
             grandBalance += total;
             let daysVal = (hours / 8).toFixed(1).replace('.0', '');
-            let html = `<td class="cw">${w.n}<br><small>${dict[curL].h}: ${hours} | ${dict[curL].d}: ${daysVal}</small><br><input type="number" value="${w.r}" onchange="updR(${idx},this.value)"><br><span onclick="delW(${idx})" style="color:var(--sun);cursor:pointer;font-size:9px">УДАЛИТЬ</span></td>`;
+            let html = `<td class="cw">${esc(w.n)}<br><small>${dict[curL].h}: ${hours} | ${dict[curL].d}: ${daysVal}</small><br><input type="number" inputmode="decimal" value="${w.r}" onchange="updR(${idx},this.value)"><br><span onclick="delW(${idx})" style="color:var(--sun);cursor:pointer;font-size:9px">${dict[curL].del}</span></td>`;
 
             for(let d=1; d<=days; d++) {
                 let k=`${y}_${m}_${d}`, h=w.d[k]?.h||0, a=w.d[k]?.a||0, p=w.d[k]?.p||0;
@@ -480,9 +497,10 @@
                     sqClass += ' on-adv';
                     sqVal = a;
                 }
-                html += `<td class="cd ${new Date(y, parseInt(m), d).getDay()===0?'sunday':''}" oncontextmenu="return false;">
+                html += `<td class="cd ${new Date(y, parseInt(m), d).getDay()===0?'sunday':''}${isTodayYMD(y, m, d)?' today':''}" oncontextmenu="return false;">
                     <div class="sq-h ${cellClass}"
-                         onpointerdown="onPointerDown(event)"
+                         onpointerdown="hStart(event)"
+                         onpointercancel="handleTouchCancel()"
                          onpointermove="onPointerMove(event)"
                          onpointerup="fastH(event, ${idx},'${k}')"
                          oncontextmenu="setCus(event,${idx},'${k}')">${cellText}</div>
@@ -504,6 +522,7 @@
             <div class="tf-item"><span class="tf-title">${dict[curL].totPaid}</span><span class="tf-val" style="color:#60a5fa">${fN(grandPaid)}</span></div>
             <div class="tf-item"><span class="tf-title">${dict[curL].totBal}</span><span class="tf-val">${fN(grandBalance)}</span></div>
         `;
+        requestAnimationFrame(scrollToToday);
     }
     window.onPointerDown = (e) => {
         touchStartX = e.clientX;
@@ -519,7 +538,20 @@
             clearTimeout(holdTimer);
         }
     }
+    let lastCusAt = 0;
+    window.hStart = (e) => {
+        onPointerDown(e);
+        isLongPress = false;
+        clearTimeout(holdTimer);
+        if (e.button && e.button !== 0) return;
+        const cell = e.currentTarget;
+        holdTimer = setTimeout(() => {
+            if (!isScrolling) { isLongPress = true; if (navigator.vibrate) navigator.vibrate(50); cell.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }
+        }, 500);
+    }
     window.fastH = (e, i, k) => {
+        clearTimeout(holdTimer);
+        if (isLongPress) { isLongPress = false; return; }
         if (isScrolling || (e.button && e.button !== 0)) return;
         if(!workers[i].d[k]) workers[i].d[k]={};
         let cur = workers[i].d[k].h || 0;
@@ -562,7 +594,7 @@
     }
 
     window.updR = (i,v) => { workers[i].r = v; saveData(); }
-    window.delW = (i) => { if(confirm('Удалить?')) { workers.splice(i,1); saveData(); } }
+    window.delW = (i) => { if(confirm(dict[curL].delQ + ' ' + workers[i].n + '?')) { workers.splice(i,1); saveData(); } }
     window.fastA = (i, k) => {
         let v = prompt(dict[curL].adv);
         if(v !== null) {
@@ -599,7 +631,7 @@
         }
         closePayModal();
     }
-    window.setCus = (e,i,k) => { e.preventDefault(); let v = prompt(dict[curL].qh); if(v !== null) { if(!workers[i].d[k]) workers[i].d[k]={}; workers[i].d[k].h = parseInt(v) || 0; saveData(); } }
+    window.setCus = (e,i,k) => { if (e) e.preventDefault(); if (Date.now() - lastCusAt < 900) return; lastCusAt = Date.now(); let v = prompt(dict[curL].qh); lastCusAt = Date.now(); if(v !== null) { if(!workers[i].d[k]) workers[i].d[k]={}; workers[i].d[k].h = parseInt(v) || 0; saveData(); } }
     window.genPDF = () => {
         const { jsPDF } = window.jspdf;
         const docP = new jsPDF('l', 'mm', 'a4');
@@ -770,7 +802,7 @@
         bks.forEach((b, i) => {
             const cx = padL + slot * (i + 0.5);
             const tip = `${dnText(b.s)}${b.e !== b.s ? ' – ' + dnText(b.e) : ''}\n${L.lAcc}: ${fN(b.acc)} TJS\n${L.lOut}: ${fN(b.out)} TJS\n${L.hours}: ${b.hours}`;
-            g += `<g><title>${esc(tip)}</title><rect x="${padL + slot * i}" y="${padT}" width="${slot}" height="${ih}" fill="transparent"/>`;
+            g += `<g onclick="stTip(${i})" style="cursor:pointer"><title>${esc(tip)}</title><rect x="${padL + slot * i}" y="${padT}" width="${slot}" height="${ih}" fill="transparent"/>`;
             if (b.acc > 0) g += `<rect x="${(cx - bw - 1).toFixed(1)}" y="${Y(b.acc).toFixed(1)}" width="${bw.toFixed(1)}" height="${(padT + ih - Y(b.acc)).toFixed(1)}" rx="3" style="fill:var(--p)"/>`;
             if (b.out > 0) g += `<rect x="${(cx + 1).toFixed(1)}" y="${Y(b.out).toFixed(1)}" width="${bw.toFixed(1)}" height="${(padT + ih - Y(b.out)).toFixed(1)}" rx="3" style="fill:var(--pay)"/>`;
             g += `</g>`;
@@ -819,7 +851,7 @@
 
         const bks = makeBuckets(from, to, daily);
         const bName = bks.type === 'd' ? L.byDay : bks.type === 'w' ? L.byWeek : L.byMonth;
-        h += `<div class="st-card"><h4><span>${L.chart} · ${bName}</span><span class="st-legend"><span><i style="background:var(--p)"></i>${L.lAcc}</span><span><i style="background:var(--pay)"></i>${L.lOut}</span></span></h4><div class="st-chart" id="st-chart"></div></div>`;
+        h += `<div class="st-card"><h4><span>${L.chart} · ${bName}</span><span class="st-legend"><span><i style="background:var(--p)"></i>${L.lAcc}</span><span><i style="background:var(--pay)"></i>${L.lOut}</span></span></h4><div class="st-chart" id="st-chart"></div><div class="st-tip" id="st-tip"></div></div>`;
 
         h += `<div class="st-card"><h4><span>${L.byM}</span></h4>`;
         if (!workers.length) h += `<div class="st-empty">${L.noW}</div>`;
@@ -841,6 +873,11 @@
         if (daily.size) drawChart(bks); else $('st-chart').remove();
     };
 
+    window.stTip = (i) => {
+        const b = stLastBuckets[i], el = $('st-tip'); if (!b || !el) return;
+        const L = SD[curL];
+        el.innerHTML = `<b>${esc(dnText(b.s))}${b.e !== b.s ? ' – ' + esc(dnText(b.e)) : ''}</b> · <span style="color:var(--p)">${L.lAcc}: ${fN(b.acc)}</span> · <span style="color:var(--pay)">${L.lOut}: ${fN(b.out)}</span> · ${L.hours}: ${b.hours}`;
+    };
     window.setStPreset = (p) => {
         playCheckSound();
         st.preset = p;
@@ -902,10 +939,11 @@
         });
         docP.save(`Diesel_Centre_Analytics_${dnISO(from)}_${dnISO(to)}.pdf`);
     };
-    for(let y=2025; y<=2028; y++) yS.add(new Option(y, y, false, y===new Date().getFullYear()));
+    for(let y=2025; y<=Math.max(2028, new Date().getFullYear()+2); y++) yS.add(new Option(y, y, false, y===new Date().getFullYear()));
     if(localStorage.getItem('user_mode')) { mode = localStorage.getItem('user_mode'); userUid = localStorage.getItem('user_uid') || 'local_user'; checkPinSetup(); }
     setLang('ru');
     attachKeySound(document.getElementById('pin-input'));
+    document.getElementById('pin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkPin(); });
     document.getElementById('tBody').addEventListener('keydown', (e) => {
         if (e.target && e.target.matches('input[type=number]') && (e.key === 'Backspace' || e.key === 'Delete' || e.key.length === 1)) playKeySound();
     });
