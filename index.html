@@ -147,6 +147,10 @@
         .header { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
         .total-footer { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
         .st-inner { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+        .sync-ind { font-size: 11px; font-weight: 900; padding: 5px 8px; border-radius: 6px; white-space: nowrap; cursor: default; }
+        .sync-ind.s-ok { background: rgba(34,197,94,0.18); color: var(--s); }
+        .sync-ind.s-saving { background: rgba(249,115,22,0.18); color: var(--p); }
+        .sync-ind.s-error { background: var(--sun); color: #fff; cursor: pointer; animation: floatY 1.2s ease-in-out infinite; }
     </style>
 </head>
 <body id="mainBody">
@@ -198,6 +202,7 @@
             <button class="l-btn" id="l-tj" onclick="setLang('tj')">TJ</button>
             <button class="l-btn" id="l-en" onclick="setLang('en')">EN</button>
             <button class="l-btn" onclick="toggleTheme()" style="background:#475569">🌓</button>
+            <span id="sync-ind" class="sync-ind hidden" onclick="retrySync()"></span>
         </div>
         <div class="lang-s">
             <button onclick="openStats()" class="btn-act" id="btn-stats" title="Аналитика">📊</button>
@@ -250,11 +255,13 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
     import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, enableMultiTabIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
     const firebaseConfig = { apiKey: "AIzaSyBwc9X7c_8UHCb1KlKBLzwbBWHlf22s7a8", authDomain: "dizel-8f122.firebaseapp.com", projectId: "dizel-8f122", storageBucket: "dizel-8f122.firebasestorage.app", messagingSenderId: "648148623489", appId: "1:648148623489:web:193a3b9df407c5babfed80" };
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    // офлайн-кэш Firestore: неотправленные записи хранятся в браузере и уходят в облако при следующем запуске
+    try { enableMultiTabIndexedDbPersistence(db).catch(() => {}); } catch (e) {}
     const provider = new GoogleAuthProvider();
 
     // --- Звуковые эффекты интерфейса (реальный записанный клик + синтез через Web Audio API) ---
@@ -345,12 +352,69 @@
         if(!pinCode) { pinCode = v; if(mode==='local') localStorage.setItem('mp_pin',v); else await setDoc(doc(db,"users",userUid),{pin:v}); loadData(); }
         else if(v === pinCode) loadData(); else alert("Error!");
     }
+    // ---- надёжное сохранение в облако ----
+    const SYNC_TXT = { ru: { ok: "✓ Сохранено", saving: "⟳ Сохранение…", error: "⚠ Нет связи", leave: "Изменения ещё сохраняются. Закрыть?" },
+                       tj: { ok: "✓ Сабт шуд", saving: "⟳ Сабт…", error: "⚠ Алоқа нест", leave: "Тағйирот ҳоло сабт мешавад. Пӯшем?" },
+                       en: { ok: "✓ Saved", saving: "⟳ Saving…", error: "⚠ Offline", leave: "Changes are still saving. Close?" } };
+    let cloudReady = false, syncState = 'ok', syncInFlight = false, syncDirty = false, syncRetryT = null;
+    const bkKey = () => 'mp_cloud_backup_' + userUid;
+    function readBk() { try { return JSON.parse(localStorage.getItem(bkKey())); } catch (e) { return null; } }
+    function setSync(st) {
+        syncState = st;
+        const el = document.getElementById('sync-ind');
+        if (!el) return;
+        el.classList.toggle('hidden', mode !== 'cloud');
+        el.className = 'sync-ind s-' + st + (mode !== 'cloud' ? ' hidden' : '');
+        el.innerText = SYNC_TXT[curL][st];
+    }
+    async function pushCloud() {
+        if (syncInFlight) { syncDirty = true; return; }
+        clearTimeout(syncRetryT);
+        syncInFlight = true; syncDirty = false; setSync('saving');
+        const t = Date.now();
+        try {
+            await setDoc(doc(db, "data", userUid), { w: JSON.parse(JSON.stringify(workers)), t });
+            const bk = readBk();
+            if (bk && bk.t <= t) { bk.synced = true; try { localStorage.setItem(bkKey(), JSON.stringify(bk)); } catch (e) {} }
+            syncInFlight = false;
+            if (syncDirty) pushCloud(); else setSync('ok');
+        } catch (e) {
+            syncInFlight = false;
+            setSync('error');
+            syncRetryT = setTimeout(pushCloud, 3000);
+        }
+    }
+    window.retrySync = () => { if (syncState === 'error') pushCloud(); };
+    window.addEventListener('online', () => { if (mode === 'cloud' && syncState !== 'ok') pushCloud(); });
+    window.addEventListener('beforeunload', (e) => {
+        if (mode === 'cloud' && syncState !== 'ok') { e.preventDefault(); e.returnValue = SYNC_TXT[curL].leave; return SYNC_TXT[curL].leave; }
+    });
+
     async function loadData() {
         document.getElementById('screen-pin').classList.add('hidden');
         document.getElementById('screen-app').classList.remove('hidden');
-        if(mode === 'local') workers = JSON.parse(localStorage.getItem('mp_data')) || [];
-        else { const ds = await getDoc(doc(db,"data",userUid)); if(ds.exists()) workers = ds.data().w || []; }
-        render();
+        if(mode === 'local') { workers = JSON.parse(localStorage.getItem('mp_data')) || []; render(); return; }
+        setSync('saving');
+        const bk = readBk();
+        let cloudW = null, cloudT = 0, ok = false;
+        try {
+            const ds = await getDoc(doc(db,"data",userUid));
+            ok = true;
+            if (ds.exists()) { cloudW = ds.data().w || []; cloudT = ds.data().t || 0; }
+        } catch (e) { ok = false; }
+        if (bk && !bk.synced && bk.t > cloudT) {
+            // на устройстве есть изменения, которые не успели уйти в облако — отправляем их
+            workers = bk.w || []; cloudReady = true; render(); pushCloud(); return;
+        }
+        if (!ok) {
+            // облако недоступно: показываем последнюю копию с устройства и пробуем снова
+            if (bk) { workers = bk.w || []; cloudReady = true; } render(); setSync('error');
+            setTimeout(loadData, 3000);
+            return;
+        }
+        workers = cloudW || []; cloudReady = true;
+        try { localStorage.setItem(bkKey(), JSON.stringify({ w: workers, t: cloudT, synced: true })); } catch (e) {}
+        render(); setSync('ok');
     }
     window.setLang = (l) => {
         curL = l;
@@ -364,6 +428,7 @@
         mS.innerHTML = '';
         dict[l].mo.forEach((m,i)=>mS.add(new Option(m,i,false,i===parseInt(sel||new Date().getMonth()))));
         render();
+        if (mode === 'cloud') setSync(syncState);
         if (window.renderStats && !document.getElementById('screen-stats').classList.contains('hidden')) renderStats();
     }
     window.addW = () => {
@@ -488,7 +553,10 @@
         if(mode==='local') {
             localStorage.setItem('mp_data',JSON.stringify(workers));
         } else {
-            setDoc(doc(db,"data",userUid),{w:workers});
+            if (!cloudReady) { alert(SYNC_TXT[curL].error); return; }
+            // сначала мгновенно сохраняем копию на устройстве, потом отправляем в облако
+            try { localStorage.setItem(bkKey(), JSON.stringify({ w: workers, t: Date.now(), synced: false })); } catch (e) {}
+            pushCloud();
         }
         render();
     }
