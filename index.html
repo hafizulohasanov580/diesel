@@ -96,6 +96,52 @@
         .modal-btn-group { display: flex; gap: 12px; margin-top: 20px; }
         .btn-yes { background: var(--s); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; flex: 1; cursor: pointer; font-size: 15px; }
         .btn-no { background: var(--sun); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; flex: 1; cursor: pointer; font-size: 15px; }
+
+        /* ===== АНАЛИТИКА ===== */
+        #screen-stats { flex-direction: column; height: 100vh; position: relative; z-index: 1; }
+        .st-title { font-size: 14px; font-weight: 900; letter-spacing: 1px; }
+        .st-title span { color: var(--p); }
+        .st-ctrl { padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--brd); display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+        .st-chips { display: flex; gap: 6px; }
+        .st-chip { flex: 1; background: var(--bg); color: var(--txt); border: 1px solid var(--brd); padding: 8px 4px; border-radius: 8px; font-weight: bold; font-size: 11px; cursor: pointer; }
+        .st-chip.active { background: var(--p); border-color: var(--p); color: #fff; }
+        .st-range { display: flex; gap: 6px; align-items: center; }
+        .st-arrow { background: var(--bg); color: var(--p); border: 1px solid var(--brd); width: 34px; height: 32px; border-radius: 8px; font-size: 16px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+        .st-date { flex: 1; min-width: 0; background: var(--bg); color: var(--txt); border: 1px solid var(--brd); padding: 6px; border-radius: 6px; outline: none; font-size: 12px; height: 32px; color-scheme: dark; }
+        body.light .st-date { color-scheme: light; }
+        .st-dash { color: var(--brd); font-weight: 900; }
+        .st-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
+        .st-inner { max-width: 1100px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+        .st-period { text-align: center; font-size: 15px; font-weight: 900; }
+        .st-period small { display: block; font-size: 10px; font-weight: bold; opacity: 0.6; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+        .kpi { background: var(--card); border: 1px solid var(--brd); border-left: 3px solid var(--p); border-radius: 12px; padding: 10px; min-width: 0; }
+        .kpi.k-blue { border-left-color: var(--pay); } .kpi.k-green { border-left-color: var(--s); } .kpi.k-red { border-left-color: var(--sun); } .kpi.k-sky { border-left-color: #38bdf8; }
+        .kpi .k-t { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.75; font-weight: bold; }
+        .kpi .k-v { font-size: 18px; font-weight: 900; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi .k-v small { font-size: 10px; opacity: 0.7; font-weight: bold; }
+        .kpi .k-d { font-size: 10px; font-weight: bold; margin-top: 3px; opacity: 0.9; }
+        .k-up { color: var(--s); } .k-down { color: var(--sun); } .k-flat { opacity: 0.55; }
+        .st-card { background: var(--card); border: 1px solid var(--brd); border-radius: 14px; padding: 12px; min-width: 0; }
+        .st-card h4 { margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .st-legend { display: flex; gap: 10px; font-size: 10px; font-weight: bold; text-transform: none; letter-spacing: 0; opacity: 0.85; }
+        .st-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+        .st-chart { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .st-chart svg { display: block; }
+        .st-tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -12px -12px; }
+        .st-tbl { min-width: 620px; }
+        .st-tbl th, .st-tbl td { padding: 8px 6px; text-align: right; font-size: 11px; border-bottom: 1px solid rgba(71,85,105,0.45); white-space: nowrap; }
+        .st-tbl thead th { position: static; font-size: 9px; text-transform: uppercase; letter-spacing: 0.3px; opacity: 0.85; }
+        .st-tbl th:first-child, .st-tbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--card); z-index: 2; border-right: 2px solid var(--p); max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+        .st-tbl td.st-acc { color: var(--s); font-weight: 900; }
+        .st-tbl td.st-bal { font-weight: 900; color: var(--p); }
+        .st-tbl tr.st-dim td { opacity: 0.4; }
+        .st-tbl tfoot td { font-weight: 900; border-bottom: none; border-top: 2px solid var(--p); }
+        .st-share { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+        .st-share-bar { width: 60px; height: 6px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+        .st-share-bar b { display: block; height: 100%; background: var(--p); border-radius: 4px; }
+        .st-empty { text-align: center; padding: 30px 10px; opacity: 0.6; font-weight: bold; }
     </style>
 </head>
 <body id="mainBody">
@@ -149,6 +195,7 @@
             <button class="l-btn" onclick="toggleTheme()" style="background:#475569">🌓</button>
         </div>
         <div class="lang-s">
+            <button onclick="openStats()" class="btn-act" id="btn-stats" title="Аналитика">📊</button>
             <button onclick="genPDF()" class="btn-act">PDF</button>
             <button onclick="addW()" class="btn-act" style="background:var(--p); color:#fff">+</button>
             <button id="btn-exit" onclick="location.reload()" style="background:var(--sun); color:#fff; border:none; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:10px">EXIT</button>
@@ -166,6 +213,34 @@
     </div>
 
     <div class="total-footer" id="totalFooter"></div>
+</div>
+
+<div id="screen-stats" class="hidden" style="display: flex;">
+    <div class="header">
+        <div class="lang-s">
+            <button class="btn-act" onclick="closeStats()" id="st-back">← Назад</button>
+        </div>
+        <div class="st-title">📊 <span id="st-title">АНАЛИТИКА</span></div>
+        <div class="lang-s">
+            <button class="btn-act" onclick="genStatsPDF()">PDF</button>
+        </div>
+    </div>
+    <div class="st-ctrl">
+        <div class="st-chips" id="st-chips">
+            <button class="st-chip" data-p="week" onclick="setStPreset('week')"></button>
+            <button class="st-chip" data-p="month" onclick="setStPreset('month')"></button>
+            <button class="st-chip" data-p="year" onclick="setStPreset('year')"></button>
+            <button class="st-chip" data-p="all" onclick="setStPreset('all')"></button>
+        </div>
+        <div class="st-range">
+            <button class="st-arrow" onclick="shiftSt(-1)">‹</button>
+            <input type="date" class="st-date" id="st-from" onchange="onStDate()">
+            <span class="st-dash">—</span>
+            <input type="date" class="st-date" id="st-to" onchange="onStDate()">
+            <button class="st-arrow" onclick="shiftSt(1)">›</button>
+        </div>
+    </div>
+    <div class="st-body"><div class="st-inner" id="st-inner"></div></div>
 </div>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
@@ -284,6 +359,7 @@
         mS.innerHTML = '';
         dict[l].mo.forEach((m,i)=>mS.add(new Option(m,i,false,i===parseInt(sel||new Date().getMonth()))));
         render();
+        if (window.renderStats && !document.getElementById('screen-stats').classList.contains('hidden')) renderStats();
     }
     window.addW = () => {
         let n = prompt(dict[curL].ph);
@@ -505,6 +581,254 @@
         docP.save(`Dizel_Centre_Report_${monthNameLat}_${y}.pdf`);
     }
     const mS=document.getElementById('mS'), yS=document.getElementById('yS');
+
+    // ===================== АНАЛИТИКА =====================
+    const SD = {
+        ru: { title: "АНАЛИТИКА", back: "← Назад", week: "Неделя", month: "Месяц", year: "Год", all: "Всё время", custom: "Свой период",
+              acc: "Начислено", adv: "Авансы", paid: "Выплачено", bal: "Остаток", hours: "Часы", mdays: "Человеко-дни", avg: "Ср. за рабочий день", absent: "Пропуски",
+              chart: "Динамика", lAcc: "Начислено", lOut: "Выдано (аванс + выплата)", byM: "По мастерам", master: "Мастер", days: "Дни", share: "Доля",
+              empty: "Нет данных за выбранный период", noW: "Мастеров пока нет", vsPrev: "к пред. периоду", dayN: "дн.", workDays: "раб. дн.",
+              byDay: "по дням", byWeek: "по неделям", byMonth: "по месяцам", sm: ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"] },
+        tj: { title: "ТАҲЛИЛ", back: "← Бозгашт", week: "Ҳафта", month: "Моҳ", year: "Сол", all: "Ҳама вақт", custom: "Давраи худ",
+              acc: "Ҳисоб шуд", adv: "Авансҳо", paid: "Дода шуд", bal: "Боқимонда", hours: "Соатҳо", mdays: "Рӯзҳои корӣ", avg: "Миёна дар рӯзи корӣ", absent: "Ғоибҳо",
+              chart: "Динамика", lAcc: "Ҳисоб шуд", lOut: "Дода шуд (аванс + пардохт)", byM: "Аз рӯи устоҳо", master: "Усто", days: "Рӯз", share: "Ҳисса",
+              empty: "Барои ин давра маълумот нест", noW: "Ҳоло усто нест", vsPrev: "нисбат ба давраи пеш", dayN: "р.", workDays: "рӯзи корӣ",
+              byDay: "аз рӯи рӯз", byWeek: "аз рӯи ҳафта", byMonth: "аз рӯи моҳ", sm: ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"] },
+        en: { title: "ANALYTICS", back: "← Back", week: "Week", month: "Month", year: "Year", all: "All time", custom: "Custom range",
+              acc: "Accrued", adv: "Advances", paid: "Paid out", bal: "Remaining", hours: "Hours", mdays: "Man-days", avg: "Avg per work day", absent: "Absences",
+              chart: "Trend", lAcc: "Accrued", lOut: "Given out (advance + pay)", byM: "By master", master: "Master", days: "Days", share: "Share",
+              empty: "No data for this period", noW: "No masters yet", vsPrev: "vs previous period", dayN: "d.", workDays: "work days",
+              byDay: "by day", byWeek: "by week", byMonth: "by month", sm: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"] }
+    };
+    const st = { preset: 'month', from: null, to: null };
+    let stPushed = false, stLastBuckets = [];
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // номер дня (UTC, без проблем с переходом на летнее время)
+    const dn = (y, m, d) => Math.round(Date.UTC(y, m, d) / 864e5);
+    const dnParts = (n) => { const t = new Date(n * 864e5); return [t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()]; };
+    const dnWd = (n) => (new Date(n * 864e5).getUTCDay() + 6) % 7; // 0 = понедельник
+    const dnISO = (n) => { const [y, m, d] = dnParts(n); return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
+    const isoDn = (s) => { const [y, m, d] = s.split('-').map(Number); return dn(y, m - 1, d); };
+    const todayDn = () => { const t = new Date(); return dn(t.getFullYear(), t.getMonth(), t.getDate()); };
+    const dnText = (n, withYear = true) => { const [y, m, d] = dnParts(n); return `${d} ${SD[curL].sm[m]}${withYear ? ' ' + y : ''}`; };
+    const fShort = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e4 ? 0 : 1).replace('.0', '') + 'k' : String(Math.round(v));
+
+    function dataBounds() {
+        let min = Infinity, max = -Infinity;
+        workers.forEach(w => Object.keys(w.d || {}).forEach(k => {
+            const p = k.split('_'); if (p.length !== 3) return;
+            const c = w.d[k] || {};
+            if (!(c.h || c.a || c.p)) return;
+            const n = dn(+p[0], +p[1], +p[2]);
+            if (n < min) min = n; if (n > max) max = n;
+        }));
+        return min === Infinity ? null : [min, max];
+    }
+    function presetRange(p, anchor) {
+        const [y, m] = dnParts(anchor);
+        if (p === 'week') { const s = anchor - dnWd(anchor); return [s, s + 6]; }
+        if (p === 'month') return [dn(y, m, 1), dn(y, m + 1, 0)];
+        if (p === 'year') return [dn(y, 0, 1), dn(y, 11, 31)];
+        const b = dataBounds(), t = todayDn();
+        return b ? [b[0], Math.max(b[1], t)] : [dn(y, m, 1), t];
+    }
+
+    function collect(from, to) {
+        const per = workers.map(w => ({ n: w.n, hours: 0, shifts: 0, absent: 0, acc: 0, adv: 0, paid: 0 }));
+        const daily = new Map();
+        workers.forEach((w, i) => {
+            const rate = (parseFloat(w.r) || 0) / 8;
+            for (const k in (w.d || {})) {
+                const p = k.split('_'); if (p.length !== 3) continue;
+                const n = dn(+p[0], +p[1], +p[2]);
+                if (n < from || n > to) continue;
+                const c = w.d[k] || {};
+                const h = +c.h || 0, a = +c.a || 0, pd = +c.p || 0, hh = h > 0 ? h : 0, acc = hh * rate, r = per[i];
+                r.hours += hh; if (hh > 0) r.shifts++; if (h === -1) r.absent++;
+                r.acc += acc; r.adv += a; r.paid += pd;
+                if (hh || a || pd) {
+                    let dd = daily.get(n); if (!dd) { dd = { acc: 0, out: 0, hours: 0 }; daily.set(n, dd); }
+                    dd.acc += acc; dd.out += a + pd; dd.hours += hh;
+                }
+            }
+        });
+        const tot = per.reduce((t, r) => { t.hours += r.hours; t.absent += r.absent; t.acc += r.acc; t.adv += r.adv; t.paid += r.paid; return t; }, { hours: 0, absent: 0, acc: 0, adv: 0, paid: 0 });
+        tot.bal = tot.acc - tot.adv - tot.paid;
+        tot.workDays = [...daily.values()].filter(d => d.hours > 0).length;
+        return { per, daily, tot };
+    }
+
+    function makeBuckets(from, to, daily) {
+        const len = to - from + 1, L = SD[curL], out = [];
+        const type = len <= 31 ? 'd' : (len <= 120 ? 'w' : 'm');
+        if (type === 'd') {
+            for (let n = from; n <= to; n++) { const [, m, d] = dnParts(n); out.push({ s: n, e: n, lab: (d === 1 || n === from) ? `${d} ${L.sm[m]}` : String(d), wk: dnWd(n) === 6 }); }
+        } else if (type === 'w') {
+            for (let s = from - dnWd(from); s <= to; s += 7) { const a = Math.max(s, from), b = Math.min(s + 6, to), [, m, d] = dnParts(a); out.push({ s: a, e: b, lab: `${d} ${L.sm[m]}` }); }
+        } else {
+            let [y, m] = dnParts(from); const [ty, tm] = dnParts(to), multiY = y !== ty;
+            while (y < ty || (y === ty && m <= tm)) {
+                out.push({ s: Math.max(dn(y, m, 1), from), e: Math.min(dn(y, m + 1, 0), to), lab: L.sm[m] + (multiY ? ' ' + String(y).slice(2) : '') });
+                if (++m > 11) { m = 0; y++; }
+            }
+        }
+        out.forEach(b => { b.acc = 0; b.out = 0; b.hours = 0; for (let n = b.s; n <= b.e; n++) { const d = daily.get(n); if (d) { b.acc += d.acc; b.out += d.out; b.hours += d.hours; } } });
+        out.type = type;
+        return out;
+    }
+
+    function drawChart(bks) {
+        const wrap = $('st-chart'); if (!wrap) return;
+        const L = SD[curL], n = bks.length || 1;
+        const padL = 40, padR = 8, padT = 16, padB = 26, H = 210;
+        const avail = Math.max(240, wrap.clientWidth) - padL - padR;
+        const innerW = Math.max(avail, n * (bks.type === 'd' ? 11 : 26)), W = innerW + padL + padR, slot = innerW / n, ih = H - padT - padB;
+        const rawMax = Math.max(1, ...bks.map(b => Math.max(b.acc, b.out)));
+        const mag = Math.pow(10, Math.floor(Math.log10(rawMax))), max = [1, 2, 2.5, 5, 10].map(f => f * mag).find(v => v >= rawMax);
+        const Y = (v) => padT + ih - (v / max) * ih;
+        let g = '';
+        for (let i = 0; i <= 4; i++) {
+            const v = max * i / 4, y = Y(v).toFixed(1);
+            g += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" style="stroke:var(--brd)" stroke-opacity="${i ? 0.35 : 0.8}" stroke-dasharray="${i ? '3 4' : ''}"/>`;
+            g += `<text x="${padL - 6}" y="${+y + 3}" text-anchor="end" font-size="9" style="fill:var(--txt)" opacity="0.6">${fShort(v)}</text>`;
+        }
+        const bw = Math.max(3, Math.min(18, slot * 0.34)), step = Math.max(1, Math.ceil(34 / slot));
+        bks.forEach((b, i) => {
+            const cx = padL + slot * (i + 0.5);
+            const tip = `${dnText(b.s)}${b.e !== b.s ? ' – ' + dnText(b.e) : ''}\n${L.lAcc}: ${fN(b.acc)} TJS\n${L.lOut}: ${fN(b.out)} TJS\n${L.hours}: ${b.hours}`;
+            g += `<g><title>${esc(tip)}</title><rect x="${padL + slot * i}" y="${padT}" width="${slot}" height="${ih}" fill="transparent"/>`;
+            if (b.acc > 0) g += `<rect x="${(cx - bw - 1).toFixed(1)}" y="${Y(b.acc).toFixed(1)}" width="${bw.toFixed(1)}" height="${(padT + ih - Y(b.acc)).toFixed(1)}" rx="3" style="fill:var(--p)"/>`;
+            if (b.out > 0) g += `<rect x="${(cx + 1).toFixed(1)}" y="${Y(b.out).toFixed(1)}" width="${bw.toFixed(1)}" height="${(padT + ih - Y(b.out)).toFixed(1)}" rx="3" style="fill:var(--pay)"/>`;
+            g += `</g>`;
+            if (i % step === 0) g += `<text x="${cx.toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="9" font-weight="bold" style="fill:${b.wk ? 'var(--sun)' : 'var(--txt)'}" opacity="${b.wk ? 1 : 0.7}">${esc(b.lab)}</text>`;
+        });
+        wrap.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+    }
+
+    function deltaHtml(cur, prev) {
+        const L = SD[curL];
+        if (!prev) return cur > 0 ? `<div class="k-d k-up">▲ ${L.vsPrev}</div>` : `<div class="k-d k-flat">— ${L.vsPrev}</div>`;
+        const pct = (cur - prev) / prev * 100;
+        if (Math.abs(pct) < 0.5) return `<div class="k-d k-flat">= ${L.vsPrev}</div>`;
+        return `<div class="k-d ${pct > 0 ? 'k-up' : 'k-down'}">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(0)}% ${L.vsPrev}</div>`;
+    }
+
+    window.renderStats = function () {
+        const L = SD[curL];
+        $('st-title').innerText = L.title;
+        $('st-back').innerText = L.back;
+        document.querySelectorAll('#st-chips .st-chip').forEach(b => { b.innerText = L[b.dataset.p]; b.classList.toggle('active', b.dataset.p === st.preset); });
+        $('st-from').value = dnISO(st.from);
+        $('st-to').value = dnISO(st.to);
+
+        const { from, to } = st, len = to - from + 1;
+        const { per, daily, tot } = collect(from, to);
+        // сравнение с прошлым периодом: берём столько же прошедших дней (текущий месяц ещё не закончился)
+        const elapsed = Math.min(to, todayDn()) - from + 1;
+        const prev = elapsed > 0 ? collect(from - len, from - len + elapsed - 1).tot : null;
+        const [fy] = dnParts(from), [ty] = dnParts(to);
+        const periodTxt = from === to ? dnText(from) : `${dnText(from, fy !== ty)} – ${dnText(to)}`;
+        const presetName = st.preset === 'custom' ? L.custom : L[st.preset];
+        const md = (tot.hours / 8).toFixed(1).replace('.0', '');
+
+        let h = `<div class="st-period">${esc(periodTxt)}<small>${esc(presetName)} · ${len} ${L.dayN} · ${tot.workDays} ${L.workDays}</small></div>`;
+        h += `<div class="kpi-grid">
+            <div class="kpi k-green"><div class="k-t">${L.acc}</div><div class="k-v">${fN(tot.acc)} <small>TJS</small></div>${prev ? deltaHtml(tot.acc, prev.acc) : ''}</div>
+            <div class="kpi"><div class="k-t">${L.adv}</div><div class="k-v">${fN(tot.adv)} <small>TJS</small></div></div>
+            <div class="kpi k-blue"><div class="k-t">${L.paid}</div><div class="k-v">${fN(tot.paid)} <small>TJS</small></div></div>
+            <div class="kpi"><div class="k-t">${L.bal}</div><div class="k-v" style="color:var(--p)">${fN(tot.bal)} <small>TJS</small></div></div>
+            <div class="kpi k-sky"><div class="k-t">${L.hours}</div><div class="k-v">${fN(tot.hours)}</div>${prev ? deltaHtml(tot.hours, prev.hours) : ''}</div>
+            <div class="kpi k-sky"><div class="k-t">${L.mdays}</div><div class="k-v">${md}</div></div>
+            <div class="kpi k-green"><div class="k-t">${L.avg}</div><div class="k-v">${fN(tot.workDays ? tot.acc / tot.workDays : 0)} <small>TJS</small></div></div>
+            <div class="kpi k-red"><div class="k-t">${L.absent}</div><div class="k-v">${tot.absent}</div></div>
+        </div>`;
+
+        const bks = makeBuckets(from, to, daily);
+        const bName = bks.type === 'd' ? L.byDay : bks.type === 'w' ? L.byWeek : L.byMonth;
+        h += `<div class="st-card"><h4><span>${L.chart} · ${bName}</span><span class="st-legend"><span><i style="background:var(--p)"></i>${L.lAcc}</span><span><i style="background:var(--pay)"></i>${L.lOut}</span></span></h4><div class="st-chart" id="st-chart"></div></div>`;
+
+        h += `<div class="st-card"><h4><span>${L.byM}</span></h4>`;
+        if (!workers.length) h += `<div class="st-empty">${L.noW}</div>`;
+        else {
+            const rows = per.map(r => r).sort((a, b) => b.acc - a.acc || b.hours - a.hours);
+            const maxAcc = Math.max(1, ...rows.map(r => r.acc));
+            h += `<div class="st-tbl-wrap"><table class="st-tbl"><thead><tr><th>${L.master}</th><th>${L.hours}</th><th>${L.days}</th><th>${L.absent}</th><th>${L.acc}</th><th>${L.adv}</th><th>${L.paid}</th><th>${L.bal}</th><th>${L.share}</th></tr></thead><tbody>`;
+            rows.forEach(r => {
+                const bal = r.acc - r.adv - r.paid, share = tot.acc ? r.acc / tot.acc * 100 : 0, idle = !(r.hours || r.adv || r.paid || r.absent);
+                h += `<tr class="${idle ? 'st-dim' : ''}"><td title="${esc(r.n)}">${esc(r.n)}</td><td>${r.hours}</td><td>${(r.hours / 8).toFixed(1).replace('.0', '')}</td><td style="color:${r.absent ? 'var(--sun)' : 'inherit'}">${r.absent}</td><td class="st-acc">${fN(r.acc)}</td><td>${fN(r.adv)}</td><td style="color:#60a5fa">${fN(r.paid)}</td><td class="st-bal">${fN(bal)}</td><td><div class="st-share"><span>${share.toFixed(0)}%</span><div class="st-share-bar"><b style="width:${(r.acc / maxAcc * 100).toFixed(1)}%"></b></div></div></td></tr>`;
+            });
+            h += `</tbody><tfoot><tr><td>Σ</td><td>${tot.hours}</td><td>${md}</td><td>${tot.absent}</td><td class="st-acc">${fN(tot.acc)}</td><td>${fN(tot.adv)}</td><td style="color:#60a5fa">${fN(tot.paid)}</td><td class="st-bal">${fN(tot.bal)}</td><td>100%</td></tr></tfoot></table></div>`;
+        }
+        h += `</div>`;
+        if (!daily.size && workers.length) h = h.replace('<div class="st-chart" id="st-chart"></div>', `<div class="st-chart" id="st-chart"></div><div class="st-empty">${L.empty}</div>`);
+
+        $('st-inner').innerHTML = h;
+        stLastBuckets = bks;
+        if (daily.size) drawChart(bks); else $('st-chart').remove();
+    };
+
+    window.setStPreset = (p) => {
+        playCheckSound();
+        st.preset = p;
+        const anchor = (p === 'all') ? todayDn() : Math.min(Math.max(todayDn(), st.from), st.to);
+        [st.from, st.to] = presetRange(p, anchor);
+        renderStats();
+    };
+    window.shiftSt = (dir) => {
+        playCheckSound();
+        const [y, m] = dnParts(st.from);
+        if (st.preset === 'week') [st.from, st.to] = presetRange('week', st.from + dir * 7);
+        else if (st.preset === 'month') [st.from, st.to] = presetRange('month', dn(y, m + dir, 1));
+        else if (st.preset === 'year') [st.from, st.to] = presetRange('year', dn(y + dir, 0, 1));
+        else { const len = st.to - st.from + 1; st.from += dir * len; st.to += dir * len; if (st.preset === 'all') st.preset = 'custom'; }
+        renderStats();
+    };
+    window.onStDate = () => {
+        const f = $('st-from').value, t = $('st-to').value;
+        if (!f || !t) return;
+        let a = isoDn(f), b = isoDn(t);
+        if (a > b) [a, b] = [b, a];
+        st.from = a; st.to = b; st.preset = 'custom';
+        renderStats();
+    };
+    function hideStats() {
+        $('screen-stats').classList.add('hidden');
+        $('screen-app').classList.remove('hidden');
+    }
+    window.openStats = () => {
+        if (st.from === null) { st.preset = 'month'; [st.from, st.to] = presetRange('month', dn(+yS.value, +mS.value, 1)); }
+        $('screen-app').classList.add('hidden');
+        $('screen-stats').classList.remove('hidden');
+        $('st-inner').parentElement.scrollTop = 0;
+        renderStats();
+        try { history.pushState({ stats: 1 }, ''); stPushed = true; } catch (e) { stPushed = false; }
+    };
+    window.closeStats = () => { if (stPushed) history.back(); else hideStats(); };
+    window.addEventListener('popstate', () => { if (!$('screen-stats').classList.contains('hidden')) { stPushed = false; hideStats(); } });
+    let stResizeT = null;
+    window.addEventListener('resize', () => { clearTimeout(stResizeT); stResizeT = setTimeout(() => { if (!$('screen-stats').classList.contains('hidden') && $('st-chart')) drawChart(stLastBuckets); }, 120); });
+
+    window.genStatsPDF = () => {
+        const { jsPDF } = window.jspdf;
+        const docP = new jsPDF('l', 'mm', 'a4');
+        const { from, to } = st, { per, tot } = collect(from, to);
+        const dd = (n) => { const [y, m, d] = dnParts(n); return `${String(d).padStart(2, '0')}.${String(m + 1).padStart(2, '0')}.${y}`; };
+        docP.setFontSize(18); docP.setTextColor(249, 115, 22);
+        docP.text(`DIZEL CENTRE ANALYTICS: ${dd(from)} - ${dd(to)}`, 148, 15, { align: 'center' });
+        docP.setFontSize(10); docP.setTextColor(60, 60, 60);
+        docP.text(`Accrued: ${fN(tot.acc)} TJS   |   Advances: ${fN(tot.adv)} TJS   |   Paid out: ${fN(tot.paid)} TJS   |   Remaining: ${fN(tot.bal)} TJS   |   Hours: ${tot.hours}   |   Absences: ${tot.absent}`, 148, 22, { align: 'center' });
+        const rows = per.slice().sort((a, b) => b.acc - a.acc).map(r => [tr(String(r.n)), r.hours, (r.hours / 8).toFixed(1).replace('.0', ''), r.absent, fN(r.acc), fN(r.adv), fN(r.paid), fN(r.acc - r.adv - r.paid) + ' TJS', (tot.acc ? r.acc / tot.acc * 100 : 0).toFixed(0) + '%']);
+        rows.push([{ content: 'TOTAL', styles: { fontStyle: 'bold' } }, tot.hours, (tot.hours / 8).toFixed(1).replace('.0', ''), tot.absent, fN(tot.acc), fN(tot.adv), fN(tot.paid), { content: fN(tot.bal) + ' TJS', styles: { fontStyle: 'bold', fillColor: [249, 115, 22], textColor: 255 } }, '100%']);
+        docP.autoTable({
+            head: [['Master Name', 'Hours', 'Days(8h)', 'Absent', 'Accrued', 'Advance', 'Paid Out', 'Remaining', 'Share']],
+            body: rows, startY: 28, theme: 'grid',
+            headStyles: { fillColor: [249, 115, 22], halign: 'center' },
+            styles: { fontSize: 10, halign: 'center', cellPadding: 3 },
+            columnStyles: { 0: { halign: 'left', fontStyle: 'bold' }, 7: { fontStyle: 'bold' } }
+        });
+        docP.save(`Dizel_Centre_Analytics_${dnISO(from)}_${dnISO(to)}.pdf`);
+    };
     for(let y=2025; y<=2028; y++) yS.add(new Option(y, y, false, y===new Date().getFullYear()));
     if(localStorage.getItem('user_mode')) { mode = localStorage.getItem('user_mode'); userUid = localStorage.getItem('user_uid') || 'local_user'; checkPinSetup(); }
     setLang('ru');
