@@ -224,6 +224,12 @@
             .header { padding-left: 8px; padding-right: 8px; gap: 6px; }
             .header .lang-s { gap: 5px; }
         }
+        #screen-stats .header .btn-act { white-space: nowrap; }
+        @media (max-width: 480px) {
+            .nar-hide { display: none; }
+            #screen-stats .header .btn-act { padding: 8px 14px; font-size: 15px; }
+            .st-date { font-size: 11px; padding: 4px; }
+        }
     </style>
 </head>
 <body id="mainBody">
@@ -301,7 +307,7 @@
         </div>
         <div class="st-title">📊 <span id="st-title">АНАЛИТИКА</span></div>
         <div class="lang-s">
-            <button class="btn-act" onclick="genStatsPDF()" title="PDF / Excel">⬇ PDF / Excel</button>
+            <button class="btn-act" onclick="genStatsPDF()" title="PDF / Excel">⬇<span class="nar-hide"> PDF / Excel</span></button>
         </div>
     </div>
     <div class="st-ctrl">
@@ -835,7 +841,7 @@
     window.renderStats = function () {
         const L = SD[curL];
         $('st-title').innerText = L.title;
-        $('st-back').innerText = L.back;
+        $('st-back').innerHTML = `←<span class="nar-hide"> ${esc(L.back.replace('← ', ''))}</span>`;
         document.querySelectorAll('#st-chips .st-chip').forEach(b => { b.innerText = L[b.dataset.p]; b.classList.toggle('active', b.dataset.p === st.preset); });
         $('st-from').value = dnISO(st.from);
         $('st-to').value = dnISO(st.to);
